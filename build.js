@@ -12,9 +12,10 @@ function build(entries) {
   fs.mkdirSync(OUT, { recursive: true });
   const pub = (f) => fs.readFileSync(path.join(ROOT, "public", f), "utf8");
 
+  const v = Date.now(); // new file names each push, so browsers never show a stale copy
   const html = pub("index.html")
-    .replace('href="/style.css"', `href="${BASE}/style.css"`)
-    .replace('src="/app.js"', `src="${BASE}/app.js"`)
+    .replace('href="/style.css"', `href="${BASE}/style.css?v=${v}"`)
+    .replace('src="/app.js"', `src="${BASE}/app.js?v=${v}"`)
     .replace("<title>", `<meta name="robots" content="noindex">\n<script>window.MM={static:true,base:${JSON.stringify(BASE)}}</script>\n<title>`);
 
   fs.writeFileSync(path.join(OUT, "index.html"), html);
