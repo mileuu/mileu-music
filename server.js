@@ -68,13 +68,14 @@ function readPages() {
 }
 const writePages = (p) => fs.writeFileSync(PAGES, JSON.stringify(p, null, 2) + "\n");
 
-function createPage(name) {
+function createPage(name, description) {
   name = String(name || "").trim().slice(0, 80);
+  description = String(description || "").trim().slice(0, 600);
   if (!name) throw new Error("Give the page a name.");
   const pages = readPages();
   const found = pages.find((p) => p.name.toLowerCase() === name.toLowerCase());
   if (found) return found;
-  const page = { slug: uniqueSlug(slugify(name), (s) => pages.some((p) => p.slug === s)), name, created: new Date().toISOString() };
+  const page = { slug: uniqueSlug(slugify(name), (s) => pages.some((p) => p.slug === s)), name, description, created: new Date().toISOString() };
   pages.push(page); writePages(pages);
   return page;
 }
@@ -193,7 +194,7 @@ function serveStatic(res, file) {
 }
 
 const pageSlug = (b) => {
-  if (b.newPage) return createPage(b.newPage).slug;
+  if (b.newPage) return createPage(b.newPage, b.newPageDescription).slug;
   if (b.page && readPages().some((p) => p.slug === b.page)) return b.page;
   return undefined;
 };
@@ -208,16 +209,21 @@ const server = http.createServer(async (req, res) => {
 
       if (parts[1] === "pages" && !parts[2]) {
         if (req.method === "GET") return send(res, 200, readPages());
-        if (req.method === "POST") { const b = await body(req); return send(res, 201, createPage(b.name)); }
+        if (req.method === "POST") { const b = await body(req); return send(res, 201, createPage(b.name, b.description)); }
       }
       if (parts[1] === "pages" && parts[2]) {
         const pages = readPages();
         const page = pages.find((p) => p.slug === parts[2]);
         if (!page) return send(res, 404, { error: "Not found" });
         if (req.method === "PATCH") {
-          const name = String((await body(req)).name || "").trim().slice(0, 80);
-          if (!name) throw new Error("Give the page a name.");
-          page.name = name; writePages(pages); return send(res, 200, page);
+          const b = await body(req);
+          if ("name" in b) {
+            const name = String(b.name || "").trim().slice(0, 80);
+            if (!name) throw new Error("Give the page a name.");
+            page.name = name;
+          }
+          if ("description" in b) page.description = String(b.description || "").trim().slice(0, 600);
+          writePages(pages); return send(res, 200, page);
         }
         if (req.method === "DELETE") {
           // The albums stay; they just stop belonging to this page.
@@ -235,6 +241,8 @@ const server = http.createServer(async (req, res) => {
           const all = readAll();
           const existing = clean && all.find((e) => e.url === clean);
           if (existing) return send(res, 409, { error: "Already in your notes.", slug: existing.slug });
+          const page = pageSlug(b);
+          if (!page) throw new Error("Choose a page for this album.");
           const meta = await lookup(b.url);
           const dupe = all.find((e) => e.id === meta.id && e.type === meta.type);
           if (dupe) return send(res, 409, { error: "Already in your notes.", slug: dupe.slug });
@@ -242,7 +250,7 @@ const server = http.createServer(async (req, res) => {
           const track = meta.tracks.some((t) => t.id === Number(b.track)) ? Number(b.track) : featured;
           const e = {
             slug: uniqueSlug(slugify(`${meta.artist} ${meta.title}`), (s) => fs.existsSync(fileOf(s))),
-            ...rest, track, page: pageSlug(b), added: new Date().toISOString(), note: String(b.note || ""),
+            ...rest, track, page, added: new Date().toISOString(), note: String(b.note || ""),
           };
           write(e);
           return send(res, 201, e);
@@ -261,7 +269,7 @@ const server = http.createServer(async (req, res) => {
           if (Array.isArray(b.tracks)) e.tracks = b.tracks.filter((t) => t && Number(t.id))
             .map((t) => ({ id: Number(t.id), num: t.num || null, title: String(t.title || ""), dur: Math.round(Number(t.dur) || 0) }));
           if ("track" in b) e.track = (e.tracks || []).some((t) => t.id === Number(b.track)) ? Number(b.track) : e.track;
-          if ("page" in b || "newPage" in b) { const p = pageSlug(b); if (p) e.page = p; else delete e.page; }
+          if ("page" in b || "newPage" in b) { const p = pageSlug(b); if (p) e.page = p; }
           e.updated = new Date().toISOString();
           write(e);
           return send(res, 200, e);

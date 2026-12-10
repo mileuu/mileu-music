@@ -14,10 +14,11 @@ Then open http://localhost:4321. Keep the window running while you use it; close
 
 ## Use it
 
-- Paste a Bandcamp album or track link in the bar at the top. The title, artist and genres are looked up from Bandcamp.
-- Write a few lines and press **Publish** (or Cmd+Enter). The album appears at the top of the feed.
-- Click **edit** on any entry to change the note or the genres, refresh it from Bandcamp, or delete it.
-- Click a genre to see only those albums. Click a title to open that album on its own page.
+- The home page shows your pages, newest first: the latest one large, the rest in a grid. Each page's picture is made from its album covers.
+- **+ New page** (top) makes a page, like "noise drone" or "music-november", with an optional line about it.
+- **+ Add album**: paste a Bandcamp album or track link. The title, release month and genres come from Bandcamp. Choose the page (every album must be in one), pick the track the player starts on, write a few lines, and press **Publish** (or Cmd+Enter).
+- Inside a page, the add bar is already set to that page. **edit page** changes its name and description; **delete page** keeps its albums so you can move them.
+- Click **edit** on an album to change its note, page, track or genres, refresh it from Bandcamp, or delete it.
 - **Night / Plain** and **Slim player** are at the top right.
 
 ## The web version
@@ -28,4 +29,4 @@ After adding or editing albums here, press **Push to web** (top right). It rebui
 
 ## Where your notes live
 
-Each album is one text file in `entries/`, for example `entries/black-lips-season-of-the-peach.md`. The top holds the link and details, and your note is below the second `---`. You can back up that folder, or read and edit the files in any text editor.
+Pages are listed in `pages.json`. Each album is one text file in `entries/`, for example `entries/black-lips-season-of-the-peach.md`. The top holds the link and details, and your note is below the second `---`. You can back up that folder, or read and edit the files in any text editor.
