@@ -41,6 +41,7 @@ function syncOpts() {
 $("look").addEventListener("click", () => { root.dataset.look = isNight() ? "plain" : "night"; store.set("theme", root.dataset.look); syncOpts(); render(); });
 $("slim").addEventListener("click", () => { const on = root.classList.toggle("slim"); store.set("slim", on ? "1" : "0"); syncOpts(); render(); });
 syncOpts();
+document.querySelector(".site h1 a").setAttribute("href", u("/"));
 if (RO) { $("add").hidden = true; $("msg").hidden = true; $("push").hidden = true; }
 else $("push").addEventListener("click", async () => {
   const b = $("push"); b.disabled = true; b.textContent = "Pushing…"; say("");
@@ -115,7 +116,7 @@ function render() {
     const list = entries.filter((e) => (!r.genre || (e.genres || []).includes(r.genre))
       && (!q || [e.title, e.artist, e.note, ...(e.genres || [])].join(" ").toLowerCase().includes(q)));
     feed.innerHTML = list.length ? list.map(card).join("")
-      : `<p class="empty">${entries.length ? "Nothing matches." : "Nothing here yet. Paste a Bandcamp link above to add your first album."}</p>`;
+      : `<p class="empty">${entries.length ? "Nothing matches." : (RO ? "No albums yet." : "Nothing here yet. Paste a Bandcamp link above to add your first album.")}</p>`;
     $("foot").textContent = entries.length ? `${list.length === entries.length ? "" : `${list.length} of `}${entries.length} album${entries.length === 1 ? "" : "s"}.` : "";
   }
   if (flash) { const el = $(`e-${flash}`); flash = null; if (el) el.scrollIntoView({ block: "center" }); }
