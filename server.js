@@ -93,7 +93,7 @@ function dropFromOrders(entrySlug) {
   for (const p of pages) if (Array.isArray(p.order)) p.order = p.order.filter((s) => s !== entrySlug);
   writePages(pages);
 }
-const COVERS = ["stack", "mosaic", "strips", "duotone", "scatter", "pixel", "type"];
+const COVERS = ["stack", "mosaic", "strips", "duotone", "scatter", "pixel", "type", "halftone", "mirror", "glitch"];
 
 // ---------- Bandcamp lookup ----------
 const unescapeHtml = (s) => s
