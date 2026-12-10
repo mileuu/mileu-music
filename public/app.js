@@ -100,7 +100,8 @@ function trackOptions(tracks, selected) {
 }
 
 // A page's picture, made from its album covers (first ones in the page's order). Style is chosen per page.
-const COVER_STYLES = [["stack", "Stack"], ["mosaic", "Mosaic"], ["strips", "Strips"], ["duotone", "Duotone"], ["scatter", "Scatter"], ["pixel", "Pixel"], ["type", "Type"], ["halftone", "Halftone"], ["mirror", "Mirror"], ["glitch", "Glitch"]];
+const COVER_STYLES = [["stack", "Stack"], ["mosaic", "Mosaic"], ["strips", "Strips"], ["duotone", "Duotone"], ["scatter", "Scatter"], ["pixel", "Pixel"], ["type", "Type"], ["halftone", "Halftone"], ["mirror", "Mirror"], ["glitch", "Glitch"],
+  ["poster", "Poster"], ["behind", "Behind"], ["overlay", "Overlay"], ["split", "Split"], ["band", "Band"], ["outline", "Outline"]];
 const PAL = [["#ff4f2b", "#1b1464"], ["#ffd400", "#0b3d2e"], ["#1d3cff", "#ffb3d1"], ["#00a86b", "#1a1a1a"], ["#ff7ab8", "#22075e"], ["#e9e4d8", "#c2141b"], ["#00c2d1", "#3b0a45"], ["#111111", "#f2f2f2"]];
 function seeded(str) { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); let x = (h >>> 0) || 1; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
 const fill = (arr, n) => { const out = []; for (let i = 0; arr.length && out.length < n; i++) out.push(arr[i % arr.length]); return out; };
@@ -114,6 +115,16 @@ function collage(p, style) {
     return `<div class="collage c-type" style="--a:${ca};--b:${cb}"><span class="nm">${esc(p.name)}</span>`
       + `<div class="mini">${all.slice(0, 6).map((c) => img(c, 7)).join("")}</div></div>`;
   }
+  // Type + Stack mixes: the page name set large together with the tilted covers.
+  const nm = `<span class="nm">${esc(p.name)}</span>`;
+  const row = all.length ? `<div class="row">${all.slice(0, 3).map((c) => img(c, 16)).join("")}</div>` : "";
+  const blur = all.length ? img(all[0], 2, ' class="bg"') : "";
+  if (style === "poster") return `<div class="collage c-poster" style="--a:${ca};--b:${cb}">${nm}${row}</div>`;
+  if (style === "behind") return `<div class="collage c-behind" style="--a:${ca};--b:${cb}">${nm}${row}</div>`;
+  if (style === "overlay") return `<div class="collage c-overlay">${blur}${row}${nm}</div>`;
+  if (style === "split") return `<div class="collage c-split" style="--a:${ca};--b:${cb}"><div class="l">${nm}</div><div class="r">${blur}${row}</div></div>`;
+  if (style === "band") return `<div class="collage c-band" style="--a:${ca};--b:${cb}"><div class="r">${blur}${row}</div><div class="l">${nm}</div></div>`;
+  if (style === "outline") return `<div class="collage c-outline">${blur}${row}${nm}</div>`;
   if (!all.length) return `<div class="collage"><span class="none">No albums yet</span></div>`;
   if (style === "mosaic") return `<div class="collage c-mosaic">${fill(all.slice(0, 6), 6).map((c) => img(c, 16)).join("")}</div>`;
   if (style === "strips") {

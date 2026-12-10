@@ -87,6 +87,27 @@ a:hover .collage .row img{box-shadow:0 14px 30px rgba(0,0,0,.34)}
 .c-glitch{display:block;background:#000}
 .c-glitch .band{position:absolute;left:0;right:0;overflow:hidden}
 .c-glitch .band img{position:absolute;left:0;width:100%;object-fit:cover}
+/* Type + Stack mixes */
+.collage .nm{font-weight:800;letter-spacing:-.05em;line-height:.86;overflow-wrap:anywhere}
+.c-poster,.c-behind{background:var(--a);color:var(--b);display:block}
+.c-poster .nm{position:absolute;left:5cqw;top:4.5cqw;width:58%;font-size:10cqw;z-index:2}
+.c-poster .row{position:absolute;right:4cqw;bottom:6cqw;width:auto;height:48%;justify-content:flex-end;z-index:1}
+.c-behind .nm{position:absolute;left:4cqw;right:4cqw;top:3cqw;font-size:16cqw}
+.c-behind .row{position:absolute;left:0;right:0;bottom:5cqw;height:50%;z-index:1}
+.c-overlay,.c-outline{display:block}
+.c-overlay .row,.c-outline .row{position:absolute;inset:0;margin:auto}
+.c-overlay .nm{position:absolute;left:4cqw;right:4cqw;bottom:4cqw;font-size:13cqw;color:#fff;mix-blend-mode:difference;z-index:2}
+.c-outline .nm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3cqw;font-size:15cqw;color:transparent;-webkit-text-stroke:.35cqw #fff;z-index:2;text-shadow:0 0 2cqw rgba(0,0,0,.25)}
+.c-split{display:grid;grid-template-columns:42% 58%;align-items:stretch}
+.c-split .l{background:var(--a);color:var(--b);position:relative}
+.c-split .l .nm{position:absolute;left:3.5cqw;right:3cqw;top:3.5cqw;bottom:3.5cqw;font-size:7.4cqw;overflow:hidden}
+.c-split .r,.c-band .r{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.c-split .r .row{height:58%}
+.c-split .r .row img+img{margin-left:-18%}
+.c-band{display:grid;grid-template-rows:68% 32%;grid-template-columns:100%;align-items:stretch}
+.c-band .l{background:var(--a);color:var(--b);display:flex;align-items:center;padding:0 4cqw}
+.c-band .l .nm{font-size:8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05}
+.c-band .r .row{height:78%}
 .picker{margin-top:22px}
 .picker .gl{font-size:12px;color:var(--mute);margin-bottom:8px}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
