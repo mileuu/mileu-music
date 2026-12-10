@@ -100,7 +100,7 @@ function trackOptions(tracks, selected) {
 }
 
 // A page's picture, made from its album covers (first ones in the page's order). Style is chosen per page.
-const COVER_STYLES = [["stack", "Stack"], ["mosaic", "Mosaic"], ["strips", "Strips"], ["duotone", "Duotone"], ["scatter", "Scatter"], ["pixel", "Pixel"], ["type", "Type"]];
+const COVER_STYLES = [["stack", "Stack"], ["mosaic", "Mosaic"], ["strips", "Strips"], ["duotone", "Duotone"], ["scatter", "Scatter"], ["pixel", "Pixel"], ["type", "Type"], ["halftone", "Halftone"], ["mirror", "Mirror"], ["glitch", "Glitch"]];
 const PAL = [["#ff4f2b", "#1b1464"], ["#ffd400", "#0b3d2e"], ["#1d3cff", "#ffb3d1"], ["#00a86b", "#1a1a1a"], ["#ff7ab8", "#22075e"], ["#e9e4d8", "#c2141b"], ["#00c2d1", "#3b0a45"], ["#111111", "#f2f2f2"]];
 function seeded(str) { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); let x = (h >>> 0) || 1; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
 const fill = (arr, n) => { const out = []; for (let i = 0; arr.length && out.length < n; i++) out.push(arr[i % arr.length]); return out; };
@@ -125,6 +125,18 @@ function collage(p, style) {
     return `<div class="collage c-scatter" style="--a:${ca}">${fill(all, n).map((c, i) => {
       const w = 16 + rnd() * 12, x = rnd() * (100 - w), y = rnd() * 70 - 5, r = (rnd() - 0.5) * 30;
       return img(c, 7, ` style="width:${w.toFixed(1)}%;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;transform:rotate(${r.toFixed(1)}deg);z-index:${i}"`);
+    }).join("")}</div>`;
+  }
+  if (style === "halftone") return `<div class="collage c-half" style="--a:${ca};--b:${cb}">${img(all[0], 10)}</div>`;
+  if (style === "mirror") {
+    return `<div class="collage c-mirror">${[0, 1, 2, 3].map((k) => img(all[0], 16, ` class="m${k}"`)).join("")}</div>`;
+  }
+  if (style === "glitch") {
+    const bands = 9;
+    return `<div class="collage c-glitch">${Array.from({ length: bands }, (_, k) => {
+      const c = rnd() < 0.22 && all.length > 1 ? all[1 + Math.floor(rnd() * (all.length - 1))] : all[0];
+      const dx = rnd() < 0.5 ? 0 : (rnd() - 0.5) * 18;
+      return `<div class="band" style="top:${(k * 100 / bands).toFixed(3)}%;height:${(100 / bands).toFixed(3)}%">${img(c, 16, ` style="height:${bands * 100}%;top:-${k * 100}%;transform:translateX(${dx.toFixed(1)}%)"`)}</div>`;
     }).join("")}</div>`;
   }
   if (style === "pixel") return `<div class="collage c-pixel">${fill(all.slice(0, 3), Math.min(all.length, 3)).map((c) => img(c, 42)).join("")}</div>`;
