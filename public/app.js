@@ -79,7 +79,14 @@ const host = (x) => { try { return new URL(x).host; } catch { return "bandcamp";
 const paras = (t) => String(t || "").split(/\n\s*\n|\n/).map((s) => s.trim()).filter(Boolean).map((s) => `<p>${esc(s)}</p>`).join("");
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const pageOf = (slug) => pages.find((p) => p.slug === slug);
-const inPage = (slug) => entries.filter((e) => e.page === slug);
+function inPage(slug) {
+  const list = entries.filter((e) => e.page === slug);
+  const order = (pageOf(slug) || {}).order;
+  if (!Array.isArray(order)) return list;
+  const pos = new Map(order.map((s, i) => [s, i]));
+  // Albums not in the saved order yet (new ones) go first, newest first; the rest follow your order.
+  return list.map((e, i) => [e, pos.has(e.slug) ? pos.get(e.slug) : -1e9 + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+}
 const pageUrl = (p) => u(`/p/${encodeURIComponent(p.slug)}`);
 const coverSize = (c, n) => String(c || "").replace(/_\d+\.(jpg|png)$/, `_${n}.$1`);
 
@@ -89,14 +96,40 @@ function pageOptions(selected, withPlaceholder) {
     + `<option value="__new">New page…</option>`;
 }
 function trackOptions(tracks, selected) {
-  return (tracks || []).map((t) => `<option value="${t.id}"${t.id === selected ? " selected" : ""}>${t.num ? `${t.num}. ` : ""}${esc(t.title)}${t.dur ? ` (${fmtTime(t.dur)})` : ""}</option>`).join("");
+  return (tracks || []).map((t) => `<option value="${t.id}"${t.id === selected ? " selected" : ""}${t.play === false ? " disabled" : ""}>${t.num ? `${t.num}. ` : ""}${esc(t.title)}${t.dur ? ` (${fmtTime(t.dur)})` : ""}${t.play === false ? " · not playable" : ""}</option>`).join("");
 }
 
-// A page's picture: its newest album covers laid over a blurred wash of the newest one.
-function collage(p) {
-  const covers = inPage(p.slug).filter((e) => e.cover).slice(0, 3).map((e) => coverSize(e.cover, 16));
-  if (!covers.length) return `<div class="collage"><span class="none">No albums yet</span></div>`;
-  return `<div class="collage"><img class="bg" src="${esc(coverSize(covers[0], 2))}" alt="" loading="lazy">`
+// A page's picture, made from its album covers (first ones in the page's order). Style is chosen per page.
+const COVER_STYLES = [["stack", "Stack"], ["mosaic", "Mosaic"], ["strips", "Strips"], ["duotone", "Duotone"], ["scatter", "Scatter"], ["pixel", "Pixel"], ["type", "Type"]];
+const PAL = [["#ff4f2b", "#1b1464"], ["#ffd400", "#0b3d2e"], ["#1d3cff", "#ffb3d1"], ["#00a86b", "#1a1a1a"], ["#ff7ab8", "#22075e"], ["#e9e4d8", "#c2141b"], ["#00c2d1", "#3b0a45"], ["#111111", "#f2f2f2"]];
+function seeded(str) { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); let x = (h >>> 0) || 1; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
+const fill = (arr, n) => { const out = []; for (let i = 0; arr.length && out.length < n; i++) out.push(arr[i % arr.length]); return out; };
+function collage(p, style) {
+  style = style || p.cover || "stack";
+  const all = inPage(p.slug).filter((e) => e.cover).map((e) => e.cover);
+  const rnd = seeded(p.slug);
+  const [ca, cb] = PAL[Math.floor(seeded(p.name)() * PAL.length)];
+  const img = (c, size, attrs = "") => `<img src="${esc(coverSize(c, size))}" alt="" loading="lazy"${attrs}>`;
+  if (style === "type") {
+    return `<div class="collage c-type" style="--a:${ca};--b:${cb}"><span class="nm">${esc(p.name)}</span>`
+      + `<div class="mini">${all.slice(0, 6).map((c) => img(c, 7)).join("")}</div></div>`;
+  }
+  if (!all.length) return `<div class="collage"><span class="none">No albums yet</span></div>`;
+  if (style === "mosaic") return `<div class="collage c-mosaic">${fill(all.slice(0, 6), 6).map((c) => img(c, 16)).join("")}</div>`;
+  if (style === "strips") {
+    return `<div class="collage c-strips">${fill(all.slice(0, 7), 7).map((c) => img(c, 16, ` style="object-position:${Math.round(rnd() * 100)}% 50%"`)).join("")}</div>`;
+  }
+  if (style === "duotone") return `<div class="collage c-duo" style="--a:${ca};--b:${cb}">${img(all[0], 10)}</div>`;
+  if (style === "scatter") {
+    const n = Math.max(7, Math.min(all.length, 11));
+    return `<div class="collage c-scatter" style="--a:${ca}">${fill(all, n).map((c, i) => {
+      const w = 16 + rnd() * 12, x = rnd() * (100 - w), y = rnd() * 70 - 5, r = (rnd() - 0.5) * 30;
+      return img(c, 7, ` style="width:${w.toFixed(1)}%;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;transform:rotate(${r.toFixed(1)}deg);z-index:${i}"`);
+    }).join("")}</div>`;
+  }
+  if (style === "pixel") return `<div class="collage c-pixel">${fill(all.slice(0, 3), Math.min(all.length, 3)).map((c) => img(c, 42)).join("")}</div>`;
+  const covers = all.slice(0, 3).map((c) => coverSize(c, 16));
+  return `<div class="collage">${img(all[0], 2, ' class="bg"')}`
     + `<div class="row">${covers.map((c) => `<img src="${esc(c)}" alt="" loading="lazy">`).join("")}</div></div>`;
 }
 const kick = (p) => `<div class="kick"><b>${plural(inPage(p.slug).length, "album")}</b><span>·</span><span>${esc(fmtDay(p.created))}</span></div>`;
@@ -106,14 +139,15 @@ function pageCard(p) {
 }
 
 // ---------- album card ----------
-function card(e, showPage) {
+function card(e, showPage, pos) {
   const ed = editing === e.slug;
+  const mv = !RO && pos && !ed ? `<button data-act="up" title="Move up"${pos.i === 0 ? " disabled" : ""}>↑</button><button data-act="down" title="Move down"${pos.i === pos.n - 1 ? " disabled" : ""}>↓</button>` : "";
   const p = pageOf(e.page);
   const when = fmtMonth(e.released);
   const pg = showPage && p ? `<a href="${pageUrl(p)}" data-nav>${esc(p.name)}</a>` : "";
   return `<article class="entry${flash === e.slug ? " flash" : ""}" id="e-${esc(e.slug)}" data-slug="${esc(e.slug)}">
   <div class="meta"><span>${esc(when)}${when && pg ? " · " : ""}${pg}</span>
-    <span class="r"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(host(e.url))} ↗</a>${ed || RO ? "" : `<button data-act="edit">edit</button>`}</span></div>
+    <span class="r"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(host(e.url))} ↗</a>${mv}${ed || RO ? "" : `<button data-act="edit">edit</button>`}</span></div>
   <h2><a href="${u(`/e/${encodeURIComponent(e.slug)}`)}" data-nav>${esc(e.title)}</a><span>${esc(e.artist)}</span></h2>
   <div class="player"><iframe src="${esc(playerSrc(e))}" loading="lazy" title="${esc(e.title)} by ${esc(e.artist)}" seamless></iframe></div>
   <div class="tags">${(e.genres || []).map((g) => `<a href="#" data-g="${esc(g)}">${esc(g)}</a>`).join("")}</div>
@@ -132,8 +166,8 @@ function editor(e) {
     ${e.type === "a" ? `<label${tracks.length > 1 ? "" : " hidden"}>Track <select data-f="track">${trackOptions(tracks, e.track)}</select></label>` : ""}
     ${e.type === "a" && !tracks.length ? `<span data-loading>Loading tracks…</span>` : ""}
   </div>
-  <label class="gl" for="g-${esc(e.slug)}">Genres (from Bandcamp, comma separated)</label>
-  <input id="g-${esc(e.slug)}" data-f="genres" value="${esc((e.genres || []).join(", "))}">
+  <div class="gl">Tags</div>
+  <div class="chips" data-f="genres">${(e.genres || []).map(chip).join("")}<input class="chipadd" placeholder="add tag" aria-label="Add a tag" size="8"></div>
   <div class="acts">
     <button class="btn" data-act="save">Save</button>
     <button class="btn q" data-act="cancel">Cancel</button>
@@ -143,6 +177,12 @@ function editor(e) {
         : `<button class="btn del" data-act="del">Delete</button>`}
   </div></div>`;
 }
+
+function chip(g) {
+  return `<span class="chip"><input value="${esc(g)}" aria-label="Tag" size="${Math.max(2, String(g).length)}" data-chip><button type="button" data-chipdel aria-label="Remove ${esc(g)}">×</button></span>`;
+}
+const readChips = (box) => [...new Set([...box.querySelectorAll("[data-chip]")].map((i) => i.value.trim().toLowerCase()).filter(Boolean)
+  .concat(box.querySelector(".chipadd").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)))];
 
 // ---------- views ----------
 function viewHome() {
@@ -172,6 +212,7 @@ function viewPage(p) {
     side = `<form class="pedit" id="pedit">
       <input id="peName" value="${esc(p.name)}" aria-label="Page name" maxlength="80">
       <textarea id="peDesc" placeholder="A line about this page (optional)" aria-label="Page description" maxlength="600">${esc(p.description || "")}</textarea>
+      <input type="hidden" id="peCover" value="${esc(p.cover || "stack")}">
       <div class="acts"><button class="btn" type="submit">Save</button><button class="btn q" type="button" data-pact="cancel">Cancel</button></div></form>`;
   } else {
     side = `${kick(p)}<h1>${esc(p.name)}</h1>${p.description ? `<p>${esc(p.description)}</p>` : ""}`
@@ -180,7 +221,9 @@ function viewPage(p) {
         : `<button data-pact="edit">edit page</button><button data-pact="delete">delete page</button>`}</div>`);
   }
   return `<div class="page"><a class="back" href="${u("/")}" data-nav>← all pages</a>
-  <div class="phead">${collage(p)}<div>${side}</div></div></div>
+  <div class="phead">${collage(p)}<div>${side}</div></div>
+  ${pageMode === "edit" && !RO ? `<div class="picker"><div class="gl">Cover style</div><div class="styles">${COVER_STYLES.map(([k, label]) =>
+    `<button type="button" class="sty${(p.cover || "stack") === k ? " on" : ""}" data-cover="${k}" aria-pressed="${(p.cover || "stack") === k}">${collage(p, k)}<span>${label}</span></button>`).join("")}</div></div>` : ""}</div>
   <div class="col"><div class="bar"><input id="q" type="search" placeholder="Search this page" aria-label="Search this page" value="${esc(query)}"><div class="filter" id="filter"></div></div>
   <div id="list"></div><div class="foot" id="foot"></div></div>
   ${morePages(p.slug)}`;
@@ -224,7 +267,8 @@ function renderList() {
   const q = query.toLowerCase();
   const list = list0.filter((e) => (!genre || (e.genres || []).includes(genre))
     && (!q || [e.title, e.artist, e.note, ...(e.genres || [])].join(" ").toLowerCase().includes(q)));
-  box.innerHTML = list.length ? list.map((e) => card(e, false)).join("")
+  const canMove = r.page && list.length === list0.length && list.length > 1;
+  box.innerHTML = list.length ? list.map((e, i) => card(e, false, canMove ? { i, n: list.length } : null)).join("")
     : `<p class="empty">${list0.length ? "Nothing matches." : r.unfiled ? "Every album is in a page." : RO ? "Nothing on this page yet." : "Nothing on this page yet. Paste a Bandcamp link above to add the first album."}</p>`;
   $("foot").textContent = list0.length && list.length !== list0.length ? `${list.length} of ${plural(list0.length, "album")}.` : "";
 }
@@ -296,7 +340,7 @@ $("view").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const slug = route().page;
   try {
-    const np = await api("PATCH", `/api/pages/${encodeURIComponent(slug)}`, { name: $("peName").value, description: $("peDesc").value });
+    const np = await api("PATCH", `/api/pages/${encodeURIComponent(slug)}`, { name: $("peName").value, description: $("peDesc").value, cover: $("peCover").value });
     Object.assign(pageOf(slug), np); pageMode = ""; render();
   } catch (err) { say(err.message, true); }
 });
@@ -366,7 +410,22 @@ $("add").addEventListener("submit", async (ev) => {
 $("txt").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) $("add").requestSubmit(); });
 
 // ---------- clicks inside the view ----------
-$("view").addEventListener("input", (ev) => { if (ev.target.id === "q") { query = ev.target.value; renderList(); } });
+$("view").addEventListener("input", (ev) => {
+  if (ev.target.id === "q") { query = ev.target.value; renderList(); }
+  if (ev.target.matches("[data-chip], .chipadd")) ev.target.size = Math.max(ev.target.classList.contains("chipadd") ? 8 : 2, ev.target.value.length);
+});
+$("view").addEventListener("keydown", (ev) => {
+  const t = ev.target;
+  if (t.classList.contains("chipadd")) {
+    if ((ev.key === "Enter" || ev.key === ",") && t.value.trim()) {
+      ev.preventDefault();
+      for (const v of t.value.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)) t.insertAdjacentHTML("beforebegin", chip(v));
+      t.value = ""; t.size = 8;
+    } else if (ev.key === "Backspace" && !t.value) { t.previousElementSibling?.remove(); }
+    else if (ev.key === "Enter") ev.preventDefault();
+  }
+  if (t.matches("[data-chip]") && ev.key === "Enter") { ev.preventDefault(); t.closest(".chips").querySelector(".chipadd").focus(); }
+});
 
 $("view").addEventListener("change", (ev) => {
   if (ev.target.dataset.f !== "page") return;
@@ -375,6 +434,17 @@ $("view").addEventListener("change", (ev) => {
 });
 
 $("view").addEventListener("click", async (ev) => {
+  const sty = ev.target.closest("[data-cover]");
+  if (sty) {
+    const p = pageOf(route().page); if (!p) return;
+    $("peCover").value = sty.dataset.cover;
+    document.querySelectorAll(".sty").forEach((b) => { const on = b === sty; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.querySelector(".phead > .collage").outerHTML = collage(p, sty.dataset.cover);
+    return;
+  }
+  const cd = ev.target.closest("[data-chipdel]");
+  if (cd) { const box = cd.closest(".chips"); cd.parentElement.remove(); box.querySelector(".chipadd").focus(); return; }
+  if (ev.target.classList.contains("chips")) { ev.target.querySelector(".chipadd").focus(); return; }
   if (ev.target.id === "moreg") { showAllGenres = !showAllGenres; renderList(); return; }
   const g = ev.target.closest("[data-g]");
   if (g) {
@@ -408,12 +478,23 @@ $("view").addEventListener("click", async (ev) => {
   if (act === "cancel") { editing = null; confirmDel = null; render(); return; }
   if (act === "del") { confirmDel = slug; render(); return; }
   if (act === "del-no") { confirmDel = null; render(); return; }
+  if (act === "up" || act === "down") {
+    const pslug = route().page; const p = pageOf(pslug);
+    const list = inPage(pslug).map((e) => e.slug);
+    const k = list.indexOf(slug), j = act === "up" ? k - 1 : k + 1;
+    if (!p || k < 0 || j < 0 || j >= list.length) return;
+    [list[k], list[j]] = [list[j], list[k]];
+    p.order = list; renderList();
+    const moved = $(`e-${slug}`); if (moved) { moved.scrollIntoView({ block: "nearest" }); moved.querySelector(`[data-act="${act}"]`)?.focus(); }
+    try { await api("PATCH", `/api/pages/${encodeURIComponent(pslug)}`, { order: list }); } catch (err) { say(err.message, true); }
+    return;
+  }
   try {
     if (act === "save" || act === "refresh") {
       const f = (k) => art.querySelector(`[data-f="${k}"]`);
       const data = { note: f("note").value };
       if (act === "save") {
-        data.genres = f("genres").value.split(",").map((s) => s.trim()).filter(Boolean);
+        data.genres = readChips(f("genres"));
         const pg = f("page").value;
         if (pg === "__new") { if (!f("newPage").value.trim()) { say("Give the new page a name.", true); f("newPage").focus(); return; } data.newPage = f("newPage").value; }
         else if (pg) data.page = pg;

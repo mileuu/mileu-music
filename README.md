@@ -17,8 +17,9 @@ Then open http://localhost:4321. Keep the window running while you use it; close
 - The home page shows your pages, newest first: the latest one large, the rest in a grid. Each page's picture is made from its album covers.
 - **+ New page** (top) makes a page, like "noise drone" or "music-november", with an optional line about it.
 - **+ Add album**: paste a Bandcamp album or track link. The title, release month and genres come from Bandcamp. Choose the page (every album must be in one), pick the track the player starts on, write a few lines, and press **Publish** (or Cmd+Enter).
-- Inside a page, the add bar is already set to that page. **edit page** changes its name and description; **delete page** keeps its albums so you can move them.
-- Click **edit** on an album to change its note, page, track or genres, refresh it from Bandcamp, or delete it.
+- Inside a page, the add bar is already set to that page. **edit page** changes its name, description and cover style (Stack, Mosaic, Strips, Duotone, Scatter, Pixel, Type); **delete page** keeps its albums so you can move them.
+- Use the ↑ ↓ arrows on an album to reorder it inside its page. The first albums are the ones used for the page's cover.
+- Click **edit** on an album to change its note, page, track or tags (type a tag and press Enter to add it, × to remove it, or click a tag to rename it), refresh it from Bandcamp, or delete it.
 - **Night / Plain** and **Slim player** are at the top right.
 
 ## The web version

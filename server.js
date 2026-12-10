@@ -80,6 +80,21 @@ function createPage(name, description) {
   return page;
 }
 
+// Albums inside a page keep the order you set; new ones go to the top.
+function placeFirst(pageSlugValue, entrySlug) {
+  const pages = readPages();
+  for (const p of pages) if (Array.isArray(p.order)) p.order = p.order.filter((s) => s !== entrySlug);
+  const p = pages.find((x) => x.slug === pageSlugValue);
+  if (p && Array.isArray(p.order)) p.order.unshift(entrySlug);
+  writePages(pages);
+}
+function dropFromOrders(entrySlug) {
+  const pages = readPages();
+  for (const p of pages) if (Array.isArray(p.order)) p.order = p.order.filter((s) => s !== entrySlug);
+  writePages(pages);
+}
+const COVERS = ["stack", "mosaic", "strips", "duotone", "scatter", "pixel", "type"];
+
 // ---------- Bandcamp lookup ----------
 const unescapeHtml = (s) => s
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -137,8 +152,8 @@ async function lookup(raw) {
 
   // Tracks the player can start on (only ones Bandcamp lets you stream).
   const tracks = (Array.isArray(tr.trackinfo) ? tr.trackinfo : [])
-    .filter((t) => t.track_id && t.file)
-    .map((t) => ({ id: t.track_id, num: t.track_num || null, title: String(t.title || ""), dur: Math.round(t.duration || 0) }));
+    .filter((t) => t.track_id)
+    .map((t) => ({ id: t.track_id, num: t.track_num || null, title: String(t.title || ""), dur: Math.round(t.duration || 0), play: !!t.file }));
 
   return {
     url: normalizeUrl(res.url) || url,
@@ -150,7 +165,7 @@ async function lookup(raw) {
     released: toDate(tr.album_release_date) || toDate(tr.current && tr.current.release_date) || toDate(ld.datePublished),
     genres,
     tracks: p.item_type === "a" ? tracks : [],
-    featured: p.item_type === "a" ? (tr.featured_track_id || (tracks[0] && tracks[0].id) || null) : null,
+    featured: p.item_type === "a" ? (tr.featured_track_id || ((tracks.find((t) => t.play) || tracks[0] || {}).id) || null) : null,
   };
 }
 
@@ -223,6 +238,8 @@ const server = http.createServer(async (req, res) => {
             page.name = name;
           }
           if ("description" in b) page.description = String(b.description || "").trim().slice(0, 600);
+          if ("cover" in b && COVERS.includes(b.cover)) page.cover = b.cover;
+          if (Array.isArray(b.order)) page.order = b.order.map(String).filter(validSlug).slice(0, 5000);
           writePages(pages); return send(res, 200, page);
         }
         if (req.method === "DELETE") {
@@ -253,6 +270,7 @@ const server = http.createServer(async (req, res) => {
             ...rest, track, page, added: new Date().toISOString(), note: String(b.note || ""),
           };
           write(e);
+          placeFirst(page, e.slug);
           return send(res, 201, e);
         }
       }
@@ -267,14 +285,14 @@ const server = http.createServer(async (req, res) => {
           if (typeof b.note === "string") e.note = b.note;
           if (Array.isArray(b.genres)) e.genres = b.genres.map((g) => String(g).trim().toLowerCase()).filter(Boolean);
           if (Array.isArray(b.tracks)) e.tracks = b.tracks.filter((t) => t && Number(t.id))
-            .map((t) => ({ id: Number(t.id), num: t.num || null, title: String(t.title || ""), dur: Math.round(Number(t.dur) || 0) }));
+            .map((t) => ({ id: Number(t.id), num: t.num || null, title: String(t.title || ""), dur: Math.round(Number(t.dur) || 0), play: t.play !== false }));
           if ("track" in b) e.track = (e.tracks || []).some((t) => t.id === Number(b.track)) ? Number(b.track) : e.track;
-          if ("page" in b || "newPage" in b) { const p = pageSlug(b); if (p) e.page = p; }
+          if ("page" in b || "newPage" in b) { const p = pageSlug(b); if (p && p !== e.page) { e.page = p; placeFirst(p, e.slug); } }
           e.updated = new Date().toISOString();
           write(e);
           return send(res, 200, e);
         }
-        if (req.method === "DELETE") { fs.unlinkSync(fileOf(slug)); return send(res, 200, { ok: true }); }
+        if (req.method === "DELETE") { fs.unlinkSync(fileOf(slug)); dropFromOrders(slug); return send(res, 200, { ok: true }); }
       }
       return send(res, 404, { error: "Not found" });
     }
