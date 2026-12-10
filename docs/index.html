@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script>window.MM={static:true,base:"/mileu-music"}</script>
+<title>mileu-music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mileu-music/style.css">
+<script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"plain");document.documentElement.dataset.look=t;if(localStorage.getItem("slim")==="1")document.documentElement.classList.add("slim")}catch(_){document.documentElement.dataset.look="plain"}</script>
+</head>
+<body>
+<header class="site"><div class="col">
+  <div class="row">
+    <h1><a href="/" data-nav>mileu-music</a></h1>
+    <div class="opts">
+      <button id="look" type="button" aria-label="Switch plain or night">Night</button>
+      <button id="slim" type="button" aria-pressed="false">Slim player</button>
+      <button id="push" type="button" title="Update the public page on GitHub">Push to web</button>
+    </div>
+  </div>
+
+  <form class="add" id="add" autocomplete="off">
+    <div class="l">
+      <input id="url" type="url" placeholder="Paste a Bandcamp link…" aria-label="Bandcamp link">
+      <button id="pub" type="submit" disabled>Publish</button>
+    </div>
+    <div class="more" id="more" hidden>
+      <div class="pre" id="pre"></div>
+      <textarea id="txt" placeholder="A few lines about it…" aria-label="Note"></textarea>
+    </div>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search" aria-label="Search notes">
+    <div class="filter" id="filter"></div>
+  </div>
+</div></header>
+
+<main class="col" id="feed"></main>
+<footer class="col foot" id="foot"></footer>
+<script src="/mileu-music/app.js"></script>
+</body>
+</html>

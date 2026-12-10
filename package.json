@@ -1,0 +1,13 @@
+{
+  "name": "mileu-music",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A private feed of Bandcamp albums with short notes.",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
