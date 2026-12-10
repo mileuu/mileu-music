@@ -7,41 +7,48 @@
 <script>window.MM={static:true,base:"/mileu-music"}</script>
 <title>mileu-music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/mileu-music/style.css?v=1796912351669">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/mileu-music/style.css?v=1796917128604">
 <script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"plain");document.documentElement.dataset.look=t;if(localStorage.getItem("slim")==="1")document.documentElement.classList.add("slim")}catch(_){document.documentElement.dataset.look="plain"}</script>
 </head>
 <body>
-<header class="site"><div class="col">
-  <div class="row">
-    <h1><a href="/" data-nav>mileu-music</a></h1>
-    <div class="opts">
-      <button id="look" type="button" aria-label="Switch plain or night">Night</button>
-      <button id="slim" type="button" aria-pressed="false">Slim player</button>
-      <button id="push" type="button" title="Update the public page on GitHub">Push to web</button>
-    </div>
+<header class="top"><div class="in">
+  <a href="/" data-nav id="home" class="logo">mileu-music</a>
+  <div class="opts">
+    <button id="addAlbum" type="button" class="tool">+ Add album</button>
+    <button id="newPageBtn" type="button" class="tool">+ New page</button>
+    <button id="look" type="button" aria-label="Switch plain or night">Night</button>
+    <button id="slim" type="button" aria-pressed="false">Slim player</button>
+    <button id="push" type="button" title="Update the public page on GitHub">Push to web</button>
   </div>
+</div></header>
 
-  <form class="add" id="add" autocomplete="off">
+<div class="tools">
+  <form class="panel" id="newp" autocomplete="off" hidden>
+    <input id="newpName" placeholder="Page name, like “noise drone” or “music-november”" aria-label="Page name" maxlength="80">
+    <textarea id="newpDesc" placeholder="A line about this page (optional)" aria-label="Page description" maxlength="600"></textarea>
+    <div class="acts"><button class="btn" type="submit">Create page</button><button class="btn q" type="button" id="newpCancel">Cancel</button></div>
+  </form>
+
+  <form class="add" id="add" autocomplete="off" hidden>
     <div class="l">
       <input id="url" type="url" placeholder="Paste a Bandcamp link…" aria-label="Bandcamp link">
-      <button id="pub" type="submit" disabled>Publish</button>
+      <button id="pub" class="btn" type="submit" disabled>Publish</button>
     </div>
     <div class="more" id="more" hidden>
       <div class="pre" id="pre"></div>
+      <div class="pick">
+        <label>Page <select id="addPage"></select></label>
+        <input id="addNewPage" placeholder="New page name" aria-label="New page name" maxlength="80" hidden>
+        <label id="addTrackL" hidden>Track <select id="addTrack"></select></label>
+      </div>
       <textarea id="txt" placeholder="A few lines about it…" aria-label="Note"></textarea>
     </div>
   </form>
   <p class="msg" id="msg" role="status"></p>
+</div>
 
-  <div class="bar">
-    <input id="q" type="search" placeholder="Search" aria-label="Search notes">
-    <div class="filter" id="filter"></div>
-  </div>
-</div></header>
-
-<main class="col" id="feed"></main>
-<footer class="col foot" id="foot"></footer>
-<script src="/mileu-music/app.js?v=1796912351669"></script>
+<main id="view"></main>
+<script src="/mileu-music/app.js?v=1796917128604"></script>
 </body>
 </html>

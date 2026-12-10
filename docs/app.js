@@ -2,35 +2,46 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const root = document.documentElement;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
 // On GitHub Pages the build sets window.MM = { static: true, base: "/mileu-music" }: read-only, no server.
 const MM = window.MM || {};
 const BASE = MM.base || "";
 const RO = !!MM.static;
 const u = (p) => BASE + p;
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
 let entries = [];
+let pages = [];
 let query = "";
+let genre = "";
 let showAllGenres = false;
-let editing = null;      // slug being edited
-let confirmDel = null;   // slug waiting for delete confirmation
-let flash = null;        // slug to highlight once
+let addOpen = false;     // add bar open on the home page
+let editing = null;      // slug of the album being edited
+let confirmDel = null;   // slug of the album waiting for delete confirmation
+let pageMode = "";       // "", "edit" or "delete" for the open page
+let flash = null;        // album slug to highlight once
 
-// ---------- routing: /, /e/<slug>, /genre/<name> ----------
+// ---------- routing: /, /p/<page>, /e/<album>, /unfiled ----------
 function route() {
   const path = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : location.pathname;
   const p = path.split("/").filter(Boolean).map(decodeURIComponent);
   if (p[0] === "e" && p[1]) return { slug: p[1] };
-  if (p[0] === "genre" && p[1]) return { genre: p[1] };
-  return {};
+  if (p[0] === "p" && p[1]) return { page: p[1] };
+  if (p[0] === "unfiled") return { unfiled: true };
+  return { home: true };
 }
-function go(path) { history.pushState(null, "", path); render(); window.scrollTo(0, 0); }
-window.addEventListener("popstate", render);
+function go(path) {
+  history.pushState(null, "", path);
+  genre = ""; query = ""; pageMode = ""; editing = null; confirmDel = null; addOpen = false;
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener("popstate", () => { genre = ""; query = ""; pageMode = ""; render(); });
 document.addEventListener("click", (ev) => {
   const a = ev.target.closest("a[data-nav]");
   if (!a || ev.metaKey || ev.ctrlKey) return;
   ev.preventDefault(); go(a.getAttribute("href"));
 });
+$("home").setAttribute("href", u("/"));
 
 // ---------- look ----------
 const isNight = () => root.dataset.look === "night";
@@ -41,8 +52,8 @@ function syncOpts() {
 $("look").addEventListener("click", () => { root.dataset.look = isNight() ? "plain" : "night"; store.set("theme", root.dataset.look); syncOpts(); render(); });
 $("slim").addEventListener("click", () => { const on = root.classList.toggle("slim"); store.set("slim", on ? "1" : "0"); syncOpts(); render(); });
 syncOpts();
-document.querySelector(".site h1 a").setAttribute("href", u("/"));
-if (RO) { $("add").hidden = true; $("msg").hidden = true; $("push").hidden = true; }
+
+if (RO) ["add", "msg", "push", "addAlbum", "newPageBtn", "newp"].forEach((id) => { $(id).hidden = true; });
 else $("push").addEventListener("click", async () => {
   const b = $("push"); b.disabled = true; b.textContent = "Pushing…"; say("");
   try { const r = await api("POST", "/api/push"); say(r.message); }
@@ -55,69 +66,231 @@ function playerSrc(e) {
   const bg = isNight() ? "333333" : "ffffff";
   const link = isNight() ? "d9a066" : "1a7fa8";
   const kind = e.type === "t" ? "track" : "album";
-  return `https://bandcamp.com/EmbeddedPlayer/${kind}=${encodeURIComponent(e.id)}/size=${slim ? "small" : "large"}/bgcol=${bg}/linkcol=${link}/artwork=small/tracklist=false/transparent=true/`;
+  const track = e.type === "a" && e.track ? `track=${encodeURIComponent(e.track)}/` : "";
+  return `https://bandcamp.com/EmbeddedPlayer/${kind}=${encodeURIComponent(e.id)}/size=${slim ? "small" : "large"}/bgcol=${bg}/linkcol=${link}/artwork=small/tracklist=false/transparent=true/${track}`;
 }
 
-// ---------- render ----------
-const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
-const host = (u) => { try { return new URL(u).host; } catch { return "bandcamp"; } };
+// ---------- helpers ----------
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fmtMonth = (d) => { const m = /^(\d{4})-(\d{2})/.exec(d || ""); return m ? `${MONTHS[+m[2] - 1]} ${m[1]}` : ""; };
+const fmtDay = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const fmtTime = (s) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
+const host = (x) => { try { return new URL(x).host; } catch { return "bandcamp"; } };
 const paras = (t) => String(t || "").split(/\n\s*\n|\n/).map((s) => s.trim()).filter(Boolean).map((s) => `<p>${esc(s)}</p>`).join("");
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const pageOf = (slug) => pages.find((p) => p.slug === slug);
+function inPage(slug) {
+  const list = entries.filter((e) => e.page === slug);
+  const order = (pageOf(slug) || {}).order;
+  if (!Array.isArray(order)) return list;
+  const pos = new Map(order.map((s, i) => [s, i]));
+  // Albums not in the saved order yet (new ones) go first, newest first; the rest follow your order.
+  return list.map((e, i) => [e, pos.has(e.slug) ? pos.get(e.slug) : -1e9 + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+}
+const pageUrl = (p) => u(`/p/${encodeURIComponent(p.slug)}`);
+const coverSize = (c, n) => String(c || "").replace(/_\d+\.(jpg|png)$/, `_${n}.$1`);
 
-function card(e) {
+function pageOptions(selected, withPlaceholder) {
+  return (withPlaceholder ? `<option value="" disabled${selected ? "" : " selected"}>Choose a page…</option>` : "")
+    + pages.map((p) => `<option value="${esc(p.slug)}"${p.slug === selected ? " selected" : ""}>${esc(p.name)}</option>`).join("")
+    + `<option value="__new">New page…</option>`;
+}
+function trackOptions(tracks, selected) {
+  return (tracks || []).map((t) => `<option value="${t.id}"${t.id === selected ? " selected" : ""}${t.play === false ? " disabled" : ""}>${t.num ? `${t.num}. ` : ""}${esc(t.title)}${t.dur ? ` (${fmtTime(t.dur)})` : ""}${t.play === false ? " · not playable" : ""}</option>`).join("");
+}
+
+// A page's picture, made from its album covers (first ones in the page's order). Style is chosen per page.
+const COVER_STYLES = [["stack", "Stack"], ["mosaic", "Mosaic"], ["strips", "Strips"], ["duotone", "Duotone"], ["scatter", "Scatter"], ["pixel", "Pixel"], ["type", "Type"]];
+const PAL = [["#ff4f2b", "#1b1464"], ["#ffd400", "#0b3d2e"], ["#1d3cff", "#ffb3d1"], ["#00a86b", "#1a1a1a"], ["#ff7ab8", "#22075e"], ["#e9e4d8", "#c2141b"], ["#00c2d1", "#3b0a45"], ["#111111", "#f2f2f2"]];
+function seeded(str) { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); let x = (h >>> 0) || 1; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
+const fill = (arr, n) => { const out = []; for (let i = 0; arr.length && out.length < n; i++) out.push(arr[i % arr.length]); return out; };
+function collage(p, style) {
+  style = style || p.cover || "stack";
+  const all = inPage(p.slug).filter((e) => e.cover).map((e) => e.cover);
+  const rnd = seeded(p.slug);
+  const [ca, cb] = PAL[Math.floor(seeded(p.name)() * PAL.length)];
+  const img = (c, size, attrs = "") => `<img src="${esc(coverSize(c, size))}" alt="" loading="lazy"${attrs}>`;
+  if (style === "type") {
+    return `<div class="collage c-type" style="--a:${ca};--b:${cb}"><span class="nm">${esc(p.name)}</span>`
+      + `<div class="mini">${all.slice(0, 6).map((c) => img(c, 7)).join("")}</div></div>`;
+  }
+  if (!all.length) return `<div class="collage"><span class="none">No albums yet</span></div>`;
+  if (style === "mosaic") return `<div class="collage c-mosaic">${fill(all.slice(0, 6), 6).map((c) => img(c, 16)).join("")}</div>`;
+  if (style === "strips") {
+    return `<div class="collage c-strips">${fill(all.slice(0, 7), 7).map((c) => img(c, 16, ` style="object-position:${Math.round(rnd() * 100)}% 50%"`)).join("")}</div>`;
+  }
+  if (style === "duotone") return `<div class="collage c-duo" style="--a:${ca};--b:${cb}">${img(all[0], 10)}</div>`;
+  if (style === "scatter") {
+    const n = Math.max(7, Math.min(all.length, 11));
+    return `<div class="collage c-scatter" style="--a:${ca}">${fill(all, n).map((c, i) => {
+      const w = 16 + rnd() * 12, x = rnd() * (100 - w), y = rnd() * 70 - 5, r = (rnd() - 0.5) * 30;
+      return img(c, 7, ` style="width:${w.toFixed(1)}%;left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;transform:rotate(${r.toFixed(1)}deg);z-index:${i}"`);
+    }).join("")}</div>`;
+  }
+  if (style === "pixel") return `<div class="collage c-pixel">${fill(all.slice(0, 3), Math.min(all.length, 3)).map((c) => img(c, 42)).join("")}</div>`;
+  const covers = all.slice(0, 3).map((c) => coverSize(c, 16));
+  return `<div class="collage">${img(all[0], 2, ' class="bg"')}`
+    + `<div class="row">${covers.map((c) => `<img src="${esc(c)}" alt="" loading="lazy">`).join("")}</div></div>`;
+}
+const kick = (p) => `<div class="kick"><b>${plural(inPage(p.slug).length, "album")}</b><span>·</span><span>${esc(fmtDay(p.created))}</span></div>`;
+
+function pageCard(p) {
+  return `<a class="card" href="${pageUrl(p)}" data-nav>${collage(p)}${kick(p)}<h3>${esc(p.name)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ""}</a>`;
+}
+
+// ---------- album card ----------
+function card(e, showPage, pos) {
   const ed = editing === e.slug;
+  const mv = !RO && pos && !ed ? `<button data-act="up" title="Move up"${pos.i === 0 ? " disabled" : ""}>↑</button><button data-act="down" title="Move down"${pos.i === pos.n - 1 ? " disabled" : ""}>↓</button>` : "";
+  const p = pageOf(e.page);
+  const when = fmtMonth(e.released);
+  const pg = showPage && p ? `<a href="${pageUrl(p)}" data-nav>${esc(p.name)}</a>` : "";
   return `<article class="entry${flash === e.slug ? " flash" : ""}" id="e-${esc(e.slug)}" data-slug="${esc(e.slug)}">
-  <div class="meta"><span>${esc(fmtDate(e.added))}${e.released ? ` · released ${esc(e.released.slice(0, 4))}` : ""}</span>
-    <span class="r"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(host(e.url))} ↗</a>${ed || RO ? "" : `<button data-act="edit">edit</button>`}</span></div>
+  <div class="meta"><span>${esc(when)}${when && pg ? " · " : ""}${pg}</span>
+    <span class="r"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(host(e.url))} ↗</a>${mv}${ed || RO ? "" : `<button data-act="edit">edit</button>`}</span></div>
   <h2><a href="${u(`/e/${encodeURIComponent(e.slug)}`)}" data-nav>${esc(e.title)}</a><span>${esc(e.artist)}</span></h2>
   <div class="player"><iframe src="${esc(playerSrc(e))}" loading="lazy" title="${esc(e.title)} by ${esc(e.artist)}" seamless></iframe></div>
-  <div class="tags">${(e.genres || []).map((g) => `<a href="${u(`/genre/${encodeURIComponent(g)}`)}" data-nav>${esc(g)}</a>`).join("")}</div>
+  <div class="tags">${(e.genres || []).map((g) => `<a href="#" data-g="${esc(g)}">${esc(g)}</a>`).join("")}</div>
   ${ed ? editor(e) : `<div class="note">${paras(e.note)}</div>`}
 </article>`;
 }
 
 function editor(e) {
   const c = confirmDel === e.slug;
+  const tracks = e.tracks || [];
   return `<div class="edit">
   <textarea data-f="note" aria-label="Note" placeholder="A few lines about it…">${esc(e.note)}</textarea>
-  <label for="g-${esc(e.slug)}">Genres (from Bandcamp, comma separated)</label>
-  <input id="g-${esc(e.slug)}" data-f="genres" value="${esc((e.genres || []).join(", "))}">
+  <div class="pick">
+    <label>Page <select data-f="page">${pageOptions(e.page, !e.page)}</select></label>
+    <input data-f="newPage" placeholder="New page name" aria-label="New page name" maxlength="80" hidden>
+    ${e.type === "a" ? `<label${tracks.length > 1 ? "" : " hidden"}>Track <select data-f="track">${trackOptions(tracks, e.track)}</select></label>` : ""}
+    ${e.type === "a" && !tracks.length ? `<span data-loading>Loading tracks…</span>` : ""}
+  </div>
+  <div class="gl">Tags</div>
+  <div class="chips" data-f="genres">${(e.genres || []).map(chip).join("")}<input class="chipadd" placeholder="add tag" aria-label="Add a tag" size="8"></div>
   <div class="acts">
     <button class="btn" data-act="save">Save</button>
     <button class="btn q" data-act="cancel">Cancel</button>
-    <button class="btn q" data-act="refresh" title="Fetch title, cover and genres again">Refresh from Bandcamp</button>
+    <button class="btn q" data-act="refresh" title="Fetch title, genres and tracks again">Refresh from Bandcamp</button>
     <span class="sp"></span>
     ${c ? `<span style="font-size:12px">Delete for good?</span><button class="btn del" data-act="del-yes">Delete</button><button class="btn q" data-act="del-no">Keep</button>`
         : `<button class="btn del" data-act="del">Delete</button>`}
   </div></div>`;
 }
 
-function renderFilter(active) {
-  const counts = {};
-  entries.forEach((e) => (e.genres || []).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
-  const all = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const shown = showAllGenres ? all : all.slice(0, 14);
-  if (active && !shown.find(([g]) => g === active) && counts[active]) shown.push([active, counts[active]]);
-  $("filter").innerHTML = (all.length ? `<a href="${u("/")}" data-nav${!active ? ' aria-current="page"' : ""}>all</a>` : "")
-    + shown.map(([g, n]) => `<a href="${u(`/genre/${encodeURIComponent(g)}`)}" data-nav${g === active ? ' aria-current="page"' : ""}>${esc(g)} <span class="n">${n}</span></a>`).join("")
-    + (all.length > 14 ? `<button id="moreg">${showAllGenres ? "fewer" : `+${all.length - 14} more`}</button>` : "");
-  const m = $("moreg"); if (m) m.onclick = () => { showAllGenres = !showAllGenres; renderFilter(active); };
+function chip(g) {
+  return `<span class="chip"><input value="${esc(g)}" aria-label="Tag" size="${Math.max(2, String(g).length)}" data-chip><button type="button" data-chipdel aria-label="Remove ${esc(g)}">×</button></span>`;
+}
+const readChips = (box) => [...new Set([...box.querySelectorAll("[data-chip]")].map((i) => i.value.trim().toLowerCase()).filter(Boolean)
+  .concat(box.querySelector(".chipadd").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)))];
+
+// ---------- views ----------
+function viewHome() {
+  const unfiled = entries.filter((e) => !e.page).length;
+  const note = !RO && unfiled ? `<div class="notice">${plural(unfiled, "album")} ${unfiled === 1 ? "isn't" : "aren't"} in a page yet. <a href="${u("/unfiled")}" data-nav>Put ${unfiled === 1 ? "it" : "them"} in a page</a></div>` : "";
+  if (!pages.length) {
+    return `<div class="home">${note}<p class="empty">${RO ? "Nothing published yet." : "<b>No pages yet.</b> Make your first one with <b>+ New page</b> at the top, then add albums to it."}</p></div>`;
+  }
+  const [f, ...rest] = pages;
+  const latest = inPage(f.slug)[0];
+  return `<div class="home">${note}
+  <a class="feat" href="${pageUrl(f)}" data-nav>${collage(f)}
+    <div>${kick(f)}<h2>${esc(f.name)}</h2>${f.description ? `<p>${esc(f.description)}</p>` : ""}
+    ${latest ? `<div class="latest">Latest: ${esc(latest.artist)}, ${esc(latest.title)}</div>` : ""}</div></a>
+  ${rest.length ? `<div class="grid">${rest.map(pageCard).join("")}</div>` : ""}
+</div>`;
+}
+
+function morePages(exclude) {
+  const others = pages.filter((p) => p.slug !== exclude).slice(0, 3);
+  return others.length ? `<section class="more-pages"><h2>More pages</h2><div class="grid">${others.map(pageCard).join("")}</div></section>` : "";
+}
+
+function viewPage(p) {
+  let side;
+  if (pageMode === "edit" && !RO) {
+    side = `<form class="pedit" id="pedit">
+      <input id="peName" value="${esc(p.name)}" aria-label="Page name" maxlength="80">
+      <textarea id="peDesc" placeholder="A line about this page (optional)" aria-label="Page description" maxlength="600">${esc(p.description || "")}</textarea>
+      <input type="hidden" id="peCover" value="${esc(p.cover || "stack")}">
+      <div class="acts"><button class="btn" type="submit">Save</button><button class="btn q" type="button" data-pact="cancel">Cancel</button></div></form>`;
+  } else {
+    side = `${kick(p)}<h1>${esc(p.name)}</h1>${p.description ? `<p>${esc(p.description)}</p>` : ""}`
+      + (RO ? "" : `<div class="pacts">${pageMode === "delete"
+        ? `<span class="warn">Delete this page? Its albums stay, waiting to be put in another page.</span><button class="warn" data-pact="del-yes">Delete page</button><button data-pact="cancel">Keep</button>`
+        : `<button data-pact="edit">edit page</button><button data-pact="delete">delete page</button>`}</div>`);
+  }
+  return `<div class="page"><a class="back" href="${u("/")}" data-nav>← all pages</a>
+  <div class="phead">${collage(p)}<div>${side}</div></div>
+  ${pageMode === "edit" && !RO ? `<div class="picker"><div class="gl">Cover style</div><div class="styles">${COVER_STYLES.map(([k, label]) =>
+    `<button type="button" class="sty${(p.cover || "stack") === k ? " on" : ""}" data-cover="${k}" aria-pressed="${(p.cover || "stack") === k}">${collage(p, k)}<span>${label}</span></button>`).join("")}</div></div>` : ""}</div>
+  <div class="col"><div class="bar"><input id="q" type="search" placeholder="Search this page" aria-label="Search this page" value="${esc(query)}"><div class="filter" id="filter"></div></div>
+  <div id="list"></div><div class="foot" id="foot"></div></div>
+  ${morePages(p.slug)}`;
+}
+
+function viewUnfiled() {
+  return `<div class="page"><a class="back" href="${u("/")}" data-nav>← all pages</a></div>
+  <div class="col"><div class="bar"><b>Not in a page yet</b><div class="foot" style="padding:2px 0 0">Click edit on each album and choose a page.</div></div>
+  <div id="list"></div><div class="foot" id="foot"></div></div>`;
+}
+
+function viewAlbum(e) {
+  const p = e && pageOf(e.page);
+  return `<div class="page"><a class="back" href="${p ? pageUrl(p) : u("/")}" data-nav>← ${p ? esc(p.name) : "all pages"}</a></div>
+  <div class="col">${e ? card(e, true) : `<p class="empty">This album isn't in your notes.</p>`}</div>${morePages(p && p.slug)}`;
+}
+
+function scoped() {
+  const r = route();
+  if (r.page) return inPage(r.page);
+  if (r.unfiled) return entries.filter((e) => !e.page);
+  return [];
+}
+
+function renderList() {
+  const list0 = scoped();
+  const r = route();
+  const box = $("list"); if (!box) return;
+  // genre row
+  if ($("filter")) {
+    const counts = {};
+    list0.forEach((e) => (e.genres || []).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
+    const all = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const shown = showAllGenres ? all : all.slice(0, 14);
+    if (genre && !shown.find(([g]) => g === genre) && counts[genre]) shown.push([genre, counts[genre]]);
+    const cur = (on) => (on ? ' aria-current="true"' : "");
+    $("filter").innerHTML = (all.length ? `<a href="#" data-g=""${cur(!genre)}>all</a>` : "")
+      + shown.map(([g, n]) => `<a href="#" data-g="${esc(g)}"${cur(g === genre)}>${esc(g)} <span class="n">${n}</span></a>`).join("")
+      + (all.length > 14 ? `<button id="moreg">${showAllGenres ? "fewer" : `+${all.length - 14} more`}</button>` : "");
+  }
+  const q = query.toLowerCase();
+  const list = list0.filter((e) => (!genre || (e.genres || []).includes(genre))
+    && (!q || [e.title, e.artist, e.note, ...(e.genres || [])].join(" ").toLowerCase().includes(q)));
+  const canMove = r.page && list.length === list0.length && list.length > 1;
+  box.innerHTML = list.length ? list.map((e, i) => card(e, false, canMove ? { i, n: list.length } : null)).join("")
+    : `<p class="empty">${list0.length ? "Nothing matches." : r.unfiled ? "Every album is in a page." : RO ? "Nothing on this page yet." : "Nothing on this page yet. Paste a Bandcamp link above to add the first album."}</p>`;
+  $("foot").textContent = list0.length && list.length !== list0.length ? `${list.length} of ${plural(list0.length, "album")}.` : "";
 }
 
 function render() {
   const r = route();
-  renderFilter(r.genre);
-  const feed = $("feed");
-  if (r.slug) {
+  const v = $("view");
+  if (r.page) {
+    const p = pageOf(r.page);
+    v.innerHTML = p ? viewPage(p) : `<div class="home"><p class="empty">This page doesn't exist. <a href="${u("/")}" data-nav>All pages</a></p></div>`;
+    document.title = p ? `${p.name} · mileu-music` : "mileu-music";
+  } else if (r.slug) {
     const e = entries.find((x) => x.slug === r.slug);
-    feed.innerHTML = `<a class="back" href="${u("/")}" data-nav>← all albums</a>` + (e ? card(e) : `<p class="empty">This album isn't in your notes.</p>`);
-    $("foot").textContent = "";
-  } else {
-    const q = query.toLowerCase();
-    const list = entries.filter((e) => (!r.genre || (e.genres || []).includes(r.genre))
-      && (!q || [e.title, e.artist, e.note, ...(e.genres || [])].join(" ").toLowerCase().includes(q)));
-    feed.innerHTML = list.length ? list.map(card).join("")
-      : `<p class="empty">${entries.length ? "Nothing matches." : (RO ? "No albums yet." : "Nothing here yet. Paste a Bandcamp link above to add your first album.")}</p>`;
-    $("foot").textContent = entries.length ? `${list.length === entries.length ? "" : `${list.length} of `}${entries.length} album${entries.length === 1 ? "" : "s"}.` : "";
+    v.innerHTML = viewAlbum(e);
+    document.title = e ? `${e.title} · mileu-music` : "mileu-music";
+  } else if (r.unfiled) { v.innerHTML = viewUnfiled(); document.title = "mileu-music"; }
+  else { v.innerHTML = viewHome(); document.title = "mileu-music"; }
+  renderList();
+  if (!RO) {
+    $("add").hidden = !(r.page || (r.home && addOpen) || (r.slug && addOpen)) || !(pages.length || addOpen);
+    $("addAlbum").setAttribute("aria-pressed", !$("add").hidden);
+    syncAddPage();
   }
   if (flash) { const el = $(`e-${flash}`); flash = null; if (el) el.scrollIntoView({ block: "center" }); }
 }
@@ -132,16 +305,65 @@ async function api(method, path, data) {
 const say = (t, err) => { $("msg").textContent = t || ""; $("msg").className = "msg" + (err ? " err" : ""); };
 
 async function load() {
-  try { entries = RO ? await (await fetch(u("/entries.json"), { cache: "no-store" })).json() : await api("GET", "/api/entries"); render(); }
-  catch { say("Couldn't load your notes. Is the server running?", true); }
+  try {
+    if (RO) {
+      const get = async (f) => { try { return await (await fetch(u(f), { cache: "no-store" })).json(); } catch { return []; } };
+      [entries, pages] = await Promise.all([get("/entries.json"), get("/pages.json")]);
+    } else [entries, pages] = await Promise.all([api("GET", "/api/entries"), api("GET", "/api/pages")]);
+    render();
+  } catch { say("Couldn't load your notes. Is the server running?", true); }
 }
 
+// ---------- new page ----------
+function openNewPage() { $("newp").hidden = false; addOpen = false; render(); $("newpName").focus(); }
+function closeNewPage() { $("newp").hidden = true; $("newpName").value = ""; $("newpDesc").value = ""; }
+$("newPageBtn").addEventListener("click", () => ($("newp").hidden ? openNewPage() : closeNewPage()));
+$("newpCancel").addEventListener("click", closeNewPage);
+$("newp").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    const p = await api("POST", "/api/pages", { name: $("newpName").value, description: $("newpDesc").value });
+    pages = await api("GET", "/api/pages");
+    closeNewPage(); say("");
+    go(pageUrl(p));
+    $("url").focus();
+  } catch (err) { say(err.message, true); }
+});
+$("addAlbum").addEventListener("click", () => {
+  if (route().page) { $("url").focus(); return; }
+  addOpen = !addOpen; closeNewPage(); render(); if (addOpen) $("url").focus();
+});
+
+// ---------- page actions ----------
+$("view").addEventListener("submit", async (ev) => {
+  if (ev.target.id !== "pedit") return;
+  ev.preventDefault();
+  const slug = route().page;
+  try {
+    const np = await api("PATCH", `/api/pages/${encodeURIComponent(slug)}`, { name: $("peName").value, description: $("peDesc").value, cover: $("peCover").value });
+    Object.assign(pageOf(slug), np); pageMode = ""; render();
+  } catch (err) { say(err.message, true); }
+});
+
 // ---------- add bar ----------
+function syncAddPage() {
+  const r = route();
+  const keep = $("addPage").value;
+  const cur = r.page || (r.slug && (entries.find((e) => e.slug === r.slug) || {}).page) || "";
+  const want = cur || (keep && keep !== "__new" ? keep : "") || (pageOf(store.get("lastPage")) ? store.get("lastPage") : "");
+  $("addPage").innerHTML = pageOptions(keep === "__new" && !cur ? "" : want, true);
+  if (keep === "__new" && !cur) $("addPage").value = "__new";
+  if (!pages.length) $("addPage").value = "__new";
+  $("addNewPage").hidden = $("addPage").value !== "__new";
+}
+$("addPage").addEventListener("change", () => { $("addNewPage").hidden = $("addPage").value !== "__new"; if (!$("addNewPage").hidden) $("addNewPage").focus(); });
+
 const looksLikeLink = (v) => /^https?:\/\/\S+\.\S+\/(album|track)\/\S+/i.test(v.trim());
 let lookTimer = null, lookFor = "";
 $("url").addEventListener("input", () => {
   const v = $("url").value.trim();
   clearTimeout(lookTimer); say("");
+  $("addTrackL").hidden = true;
   if (!looksLikeLink(v)) { $("more").hidden = true; $("pub").disabled = true; lookFor = ""; return; }
   $("more").hidden = false; $("pub").disabled = false;
   $("pre").innerHTML = `<span>Looking it up…</span>`;
@@ -150,7 +372,9 @@ $("url").addEventListener("input", () => {
     try {
       const m = await api("GET", `/api/lookup?url=${encodeURIComponent(v)}`);
       if (lookFor !== v) return;
-      $("pre").innerHTML = `<b>${esc(m.title)}</b> <span>· ${esc(m.artist)}${m.genres.length ? ` · ${esc(m.genres.join(", "))}` : ""}</span>`;
+      const when = fmtMonth(m.released);
+      $("pre").innerHTML = `<b>${esc(m.title)}</b> <span>· ${esc(m.artist)}${when ? ` · ${esc(when)}` : ""}${m.genres.length ? ` · ${esc(m.genres.join(", "))}` : ""}</span>`;
+      if (m.tracks.length > 1) { $("addTrack").innerHTML = trackOptions(m.tracks, m.featured); $("addTrackL").hidden = false; }
     } catch (err) { if (lookFor === v) $("pre").innerHTML = `<span>${esc(err.message)}</span>`; }
   }, 350);
   $("txt").focus({ preventScroll: true });
@@ -160,43 +384,129 @@ $("add").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const url = $("url").value.trim();
   if (!looksLikeLink(url)) return;
+  const sel = $("addPage").value;
+  const data = { url, note: $("txt").value };
+  if (sel === "__new") { if (!$("addNewPage").value.trim()) { say("Give the new page a name.", true); $("addNewPage").focus(); return; } data.newPage = $("addNewPage").value; }
+  else if (sel) data.page = sel;
+  else { say("Choose a page for this album.", true); $("addPage").focus(); return; }
+  if (!$("addTrackL").hidden) data.track = Number($("addTrack").value);
   $("pub").disabled = true; say("Publishing…");
   try {
-    const e = await api("POST", "/api/entries", { url, note: $("txt").value });
+    const e = await api("POST", "/api/entries", data);
+    if (data.newPage) pages = await api("GET", "/api/pages");
     entries.unshift(e);
-    $("url").value = ""; $("txt").value = ""; $("more").hidden = true; say("");
-    flash = e.slug; query = ""; $("q").value = "";
-    history.pushState(null, "", u("/")); render();
+    store.set("lastPage", e.page);
+    $("url").value = ""; $("txt").value = ""; $("addNewPage").value = ""; $("more").hidden = true; say("");
+    go(u(`/p/${encodeURIComponent(e.page)}`));
+    const el = $(`e-${e.slug}`); if (el) { el.classList.add("flash"); el.scrollIntoView({ block: "center" }); }
   } catch (err) {
     if (err.status === 409 && err.slug) {
+      $("url").value = ""; $("more").hidden = true;
+      go(u(`/e/${encodeURIComponent(err.slug)}`)); openEditor(err.slug);
       say("That one is already in your notes, opened it for editing.");
-      $("url").value = ""; $("more").hidden = true; editing = err.slug; go(u(`/e/${encodeURIComponent(err.slug)}`));
     } else { say(err.message, true); $("pub").disabled = false; }
   }
 });
 $("txt").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) $("add").requestSubmit(); });
 
-$("q").addEventListener("input", () => { query = $("q").value; if (route().slug) history.replaceState(null, "", u("/")); render(); });
+// ---------- clicks inside the view ----------
+$("view").addEventListener("input", (ev) => {
+  if (ev.target.id === "q") { query = ev.target.value; renderList(); }
+  if (ev.target.matches("[data-chip], .chipadd")) ev.target.size = Math.max(ev.target.classList.contains("chipadd") ? 8 : 2, ev.target.value.length);
+});
+$("view").addEventListener("keydown", (ev) => {
+  const t = ev.target;
+  if (t.classList.contains("chipadd")) {
+    if ((ev.key === "Enter" || ev.key === ",") && t.value.trim()) {
+      ev.preventDefault();
+      for (const v of t.value.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)) t.insertAdjacentHTML("beforebegin", chip(v));
+      t.value = ""; t.size = 8;
+    } else if (ev.key === "Backspace" && !t.value) { t.previousElementSibling?.remove(); }
+    else if (ev.key === "Enter") ev.preventDefault();
+  }
+  if (t.matches("[data-chip]") && ev.key === "Enter") { ev.preventDefault(); t.closest(".chips").querySelector(".chipadd").focus(); }
+});
 
-// ---------- edit / delete ----------
-$("feed").addEventListener("click", async (ev) => {
+$("view").addEventListener("change", (ev) => {
+  if (ev.target.dataset.f !== "page") return;
+  const n = ev.target.closest(".edit").querySelector('[data-f="newPage"]');
+  n.hidden = ev.target.value !== "__new"; if (!n.hidden) n.focus();
+});
+
+$("view").addEventListener("click", async (ev) => {
+  const sty = ev.target.closest("[data-cover]");
+  if (sty) {
+    const p = pageOf(route().page); if (!p) return;
+    $("peCover").value = sty.dataset.cover;
+    document.querySelectorAll(".sty").forEach((b) => { const on = b === sty; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.querySelector(".phead > .collage").outerHTML = collage(p, sty.dataset.cover);
+    return;
+  }
+  const cd = ev.target.closest("[data-chipdel]");
+  if (cd) { const box = cd.closest(".chips"); cd.parentElement.remove(); box.querySelector(".chipadd").focus(); return; }
+  if (ev.target.classList.contains("chips")) { ev.target.querySelector(".chipadd").focus(); return; }
+  if (ev.target.id === "moreg") { showAllGenres = !showAllGenres; renderList(); return; }
+  const g = ev.target.closest("[data-g]");
+  if (g) {
+    ev.preventDefault();
+    genre = g.dataset.g === genre ? "" : g.dataset.g;
+    const e = g.closest(".entry");
+    if (e && !route().page) { const en = entries.find((x) => x.slug === e.dataset.slug); if (en && en.page) { const keepG = genre; go(u(`/p/${encodeURIComponent(en.page)}`)); genre = keepG; } }
+    renderList(); return;
+  }
+  const pb = ev.target.closest("[data-pact]");
+  if (pb) {
+    const slug = route().page; const a = pb.dataset.pact;
+    if (a === "edit") pageMode = "edit";
+    else if (a === "delete") pageMode = "delete";
+    else if (a === "cancel") pageMode = "";
+    else if (a === "del-yes") {
+      try {
+        await api("DELETE", `/api/pages/${encodeURIComponent(slug)}`);
+        pages = pages.filter((p) => p.slug !== slug);
+        entries.forEach((e) => { if (e.page === slug) delete e.page; });
+        go(u("/")); return;
+      } catch (err) { say(err.message, true); }
+    }
+    render(); if (pageMode === "edit") $("peName")?.focus(); return;
+  }
   const b = ev.target.closest("[data-act]"); if (!b) return;
   const art = b.closest(".entry"); const slug = art.dataset.slug;
   const i = entries.findIndex((e) => e.slug === slug);
   const act = b.dataset.act;
-  if (act === "edit") { editing = slug; confirmDel = null; render(); art.ownerDocument.querySelector(`#e-${CSS.escape(slug)} textarea`)?.focus(); return; }
+  if (act === "edit") { openEditor(slug); return; }
   if (act === "cancel") { editing = null; confirmDel = null; render(); return; }
   if (act === "del") { confirmDel = slug; render(); return; }
   if (act === "del-no") { confirmDel = null; render(); return; }
+  if (act === "up" || act === "down") {
+    const pslug = route().page; const p = pageOf(pslug);
+    const list = inPage(pslug).map((e) => e.slug);
+    const k = list.indexOf(slug), j = act === "up" ? k - 1 : k + 1;
+    if (!p || k < 0 || j < 0 || j >= list.length) return;
+    [list[k], list[j]] = [list[j], list[k]];
+    p.order = list; renderList();
+    const moved = $(`e-${slug}`); if (moved) { moved.scrollIntoView({ block: "nearest" }); moved.querySelector(`[data-act="${act}"]`)?.focus(); }
+    try { await api("PATCH", `/api/pages/${encodeURIComponent(pslug)}`, { order: list }); } catch (err) { say(err.message, true); }
+    return;
+  }
   try {
     if (act === "save" || act === "refresh") {
-      const note = art.querySelector('[data-f="note"]').value;
-      const genres = art.querySelector('[data-f="genres"]').value.split(",").map((s) => s.trim()).filter(Boolean);
+      const f = (k) => art.querySelector(`[data-f="${k}"]`);
+      const data = { note: f("note").value };
+      if (act === "save") {
+        data.genres = readChips(f("genres"));
+        const pg = f("page").value;
+        if (pg === "__new") { if (!f("newPage").value.trim()) { say("Give the new page a name.", true); f("newPage").focus(); return; } data.newPage = f("newPage").value; }
+        else if (pg) data.page = pg;
+        if (f("track") && f("track").value) data.track = Number(f("track").value);
+        if (entries[i]._tracksLoaded) data.tracks = entries[i].tracks;
+      } else data.refresh = true;
       b.disabled = true;
-      const e = await api("PATCH", `/api/entries/${encodeURIComponent(slug)}`, act === "refresh" ? { note, refresh: true } : { note, genres });
+      const e = await api("PATCH", `/api/entries/${encodeURIComponent(slug)}`, data);
+      if (data.newPage) pages = await api("GET", "/api/pages");
       entries[i] = e;
       if (act === "save") editing = null;
-      render();
+      say(""); render();
     }
     if (act === "del-yes") {
       await api("DELETE", `/api/entries/${encodeURIComponent(slug)}`);
@@ -205,9 +515,30 @@ $("feed").addEventListener("click", async (ev) => {
     }
   } catch (err) { say(err.message, true); b.disabled = false; }
 });
+
+async function openEditor(slug) {
+  editing = slug; confirmDel = null; render();
+  const art = $(`e-${slug}`); art?.querySelector("textarea")?.focus();
+  const e = entries.find((x) => x.slug === slug);
+  if (!e || e.type !== "a" || (e.tracks && e.tracks.length)) return;
+  try {
+    const m = await api("GET", `/api/lookup?url=${encodeURIComponent(e.url)}`);
+    e.tracks = m.tracks; if (!e.track) e.track = m.featured; e._tracksLoaded = true;
+    const box = $(`e-${slug}`); if (!box || editing !== slug) return;
+    const sel = box.querySelector('[data-f="track"]');
+    sel.innerHTML = trackOptions(e.tracks, e.track);
+    sel.closest("label").hidden = e.tracks.length < 2;
+    box.querySelector("[data-loading]")?.remove();
+  } catch { $(`e-${slug}`)?.querySelector("[data-loading]")?.remove(); }
+}
+
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target.closest(".edit")) ev.target.closest(".entry").querySelector('[data-act="save"]').click();
-  if (ev.key === "Escape" && editing) { editing = null; confirmDel = null; render(); }
+  if (ev.key === "Escape") {
+    if (editing) { editing = null; confirmDel = null; render(); }
+    else if (pageMode) { pageMode = ""; render(); }
+    else if (!$("newp").hidden) closeNewPage();
+  }
 });
 
 load();

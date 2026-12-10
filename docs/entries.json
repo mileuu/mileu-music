@@ -1,1 +1,194 @@
-[]
+[
+ {
+  "slug": "genesis-owusu-redstar-wu-the-worldwide-scourge",
+  "url": "https://genesisowusu.bandcamp.com/album/redstar-wu-the-worldwide-scourge",
+  "type": "a",
+  "id": 2758842157,
+  "title": "REDSTAR WU & THE WORLDWIDE SCOURGE",
+  "artist": "Genesis Owusu",
+  "cover": "https://f4.bcbits.com/img/a1287044215_10.jpg",
+  "released": "2026-05-15",
+  "genres": [
+   "alternative",
+   "hip-hop",
+   "punk",
+   "rap",
+   "funk"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2602355290,
+  "tracks": [
+   {
+    "id": 2602355290,
+    "num": 2,
+    "title": "STAMPEDE",
+    "dur": 189
+   }
+  ],
+  "added": "2026-12-10T14:46:40.254Z",
+  "note": "hip"
+ },
+ {
+  "slug": "feeble-little-horse-bitknot",
+  "url": "https://feeblelittlehorse.bandcamp.com/album/bitknot",
+  "type": "a",
+  "id": 1981544800,
+  "title": "bitknot",
+  "artist": "feeble little horse",
+  "cover": "https://f4.bcbits.com/img/a1950836262_10.jpg",
+  "released": "2026-05-26",
+  "genres": [
+   "alternative",
+   "fuzz",
+   "indie",
+   "post punk",
+   "shoegaze",
+   "noise-pop"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 157913647,
+  "tracks": [
+   {
+    "id": 2638600100,
+    "num": 1,
+    "title": "Doorway",
+    "dur": 174
+   },
+   {
+    "id": 3124690093,
+    "num": 2,
+    "title": "Poison",
+    "dur": 101
+   },
+   {
+    "id": 3580723410,
+    "num": 3,
+    "title": "Rewind",
+    "dur": 137
+   },
+   {
+    "id": 1231412100,
+    "num": 4,
+    "title": "Shady",
+    "dur": 107
+   },
+   {
+    "id": 157913647,
+    "num": 5,
+    "title": "Dior",
+    "dur": 213
+   },
+   {
+    "id": 2227376269,
+    "num": 6,
+    "title": "Paris",
+    "dur": 63
+   },
+   {
+    "id": 2236458278,
+    "num": 7,
+    "title": "Cradle",
+    "dur": 144
+   },
+   {
+    "id": 2114748546,
+    "num": 8,
+    "title": "Upside Down",
+    "dur": 104
+   },
+   {
+    "id": 1712058072,
+    "num": 9,
+    "title": "Guts",
+    "dur": 185
+   },
+   {
+    "id": 3007784167,
+    "num": 10,
+    "title": "Shopping",
+    "dur": 160
+   },
+   {
+    "id": 4199695481,
+    "num": 11,
+    "title": "DMT",
+    "dur": 140
+   }
+  ],
+  "added": "2026-12-10T14:44:59.253Z",
+  "note": "i like this a lot"
+ },
+ {
+  "slug": "deafkids-cicatrizes-do-futuro",
+  "url": "https://deafkids.bandcamp.com/album/cicatrizes-do-futuro",
+  "type": "a",
+  "id": 43286151,
+  "title": "CICATRIZES DO FUTURO",
+  "artist": "DEAFKIDS",
+  "cover": "https://f4.bcbits.com/img/a4198724449_10.jpg",
+  "released": "2026-05-29",
+  "genres": [
+   "experimental"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 1295653632,
+  "tracks": [
+   {
+    "id": 897134113,
+    "num": 1,
+    "title": "PARASITA",
+    "dur": 212
+   },
+   {
+    "id": 1295653632,
+    "num": 2,
+    "title": "CICATRIZES",
+    "dur": 321
+   },
+   {
+    "id": 2951813529,
+    "num": 3,
+    "title": "PROFECIA",
+    "dur": 201
+   },
+   {
+    "id": 4007350302,
+    "num": 4,
+    "title": "SIMULACRO",
+    "dur": 266
+   },
+   {
+    "id": 1213315704,
+    "num": 5,
+    "title": "ADVERTÊNCIA",
+    "dur": 335
+   },
+   {
+    "id": 368530642,
+    "num": 6,
+    "title": "REFLEXO",
+    "dur": 217
+   },
+   {
+    "id": 182559674,
+    "num": 7,
+    "title": "FEITIÇO",
+    "dur": 204
+   },
+   {
+    "id": 1666847218,
+    "num": 8,
+    "title": "POSSESSÃO COLETIVA",
+    "dur": 386
+   },
+   {
+    "id": 2771328173,
+    "num": 9,
+    "title": "EM TRANSE",
+    "dur": 257
+   }
+  ],
+  "added": "2026-12-10T14:44:11.461Z",
+  "note": "insane"
+ }
+]
