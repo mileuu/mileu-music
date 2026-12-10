@@ -10,36 +10,49 @@
 <script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"plain");document.documentElement.dataset.look=t;if(localStorage.getItem("slim")==="1")document.documentElement.classList.add("slim")}catch(_){document.documentElement.dataset.look="plain"}</script>
 </head>
 <body>
-<header class="site"><div class="col">
-  <div class="row">
-    <h1><a href="/" data-nav>mileu-music</a></h1>
+<div class="wrap">
+  <aside class="side">
+    <h1><a href="/" data-nav id="home">mileu-music</a></h1>
+    <nav class="pages" id="pages" aria-label="Pages"></nav>
+    <form class="newp" id="newp" autocomplete="off" hidden>
+      <input id="newpName" placeholder="New page name" aria-label="New page name" maxlength="80">
+    </form>
+    <button class="addp" id="addp" type="button">+ New page</button>
     <div class="opts">
       <button id="look" type="button" aria-label="Switch plain or night">Night</button>
       <button id="slim" type="button" aria-pressed="false">Slim player</button>
       <button id="push" type="button" title="Update the public page on GitHub">Push to web</button>
     </div>
-  </div>
+  </aside>
 
-  <form class="add" id="add" autocomplete="off">
-    <div class="l">
-      <input id="url" type="url" placeholder="Paste a Bandcamp link…" aria-label="Bandcamp link">
-      <button id="pub" type="submit" disabled>Publish</button>
+  <div class="content">
+    <form class="add" id="add" autocomplete="off">
+      <div class="l">
+        <input id="url" type="url" placeholder="Paste a Bandcamp link…" aria-label="Bandcamp link">
+        <button id="pub" class="btn" type="submit" disabled>Publish</button>
+      </div>
+      <div class="more" id="more" hidden>
+        <div class="pre" id="pre"></div>
+        <div class="pick">
+          <label>Page <select id="addPage"></select></label>
+          <input id="addNewPage" placeholder="New page name" aria-label="New page name" maxlength="80" hidden>
+          <label id="addTrackL" hidden>Track <select id="addTrack"></select></label>
+        </div>
+        <textarea id="txt" placeholder="A few lines about it…" aria-label="Note"></textarea>
+      </div>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+
+    <div class="phead" id="phead"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search" aria-label="Search notes">
+      <div class="filter" id="filter"></div>
     </div>
-    <div class="more" id="more" hidden>
-      <div class="pre" id="pre"></div>
-      <textarea id="txt" placeholder="A few lines about it…" aria-label="Note"></textarea>
-    </div>
-  </form>
-  <p class="msg" id="msg" role="status"></p>
 
-  <div class="bar">
-    <input id="q" type="search" placeholder="Search" aria-label="Search notes">
-    <div class="filter" id="filter"></div>
+    <main id="feed"></main>
+    <footer class="foot" id="foot"></footer>
   </div>
-</div></header>
-
-<main class="col" id="feed"></main>
-<footer class="col foot" id="foot"></footer>
+</div>
 <script src="/app.js"></script>
 </body>
 </html>

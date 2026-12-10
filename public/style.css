@@ -5,17 +5,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 button{font:inherit;color:inherit}
-.col{max-width:560px;margin:0 auto;padding:0 16px}
-
-header.site{padding:28px 0 0}
-.site .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.site h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
-.site h1 a{color:var(--ink);text-decoration:none}
-.opts{display:flex;gap:4px}
+.wrap{display:grid;grid-template-columns:200px minmax(0,560px);gap:56px;max-width:872px;margin:0 auto;padding:0 16px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:30px 0 24px}
+.side h1{font-size:15px;font-weight:600;margin:0 0 18px;letter-spacing:-.01em}
+.side h1 a{color:var(--ink);text-decoration:none}
+.pages{display:flex;flex-direction:column;gap:1px;font-size:13px}
+.pages a{display:flex;justify-content:space-between;gap:8px;color:var(--mute);text-decoration:none;padding:4px 0}
+.pages a span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pages a:hover,.pages a[aria-current]{color:var(--ink)}
+.pages a[aria-current] span:first-child{text-decoration:underline;text-underline-offset:3px}
+.pages .n{opacity:.6;font-size:12px;flex:none}
+.pages .sep{height:1px;background:var(--line);margin:6px 0}
+.addp{background:none;border:0;padding:6px 0;color:var(--link);cursor:pointer;font-size:13px}
+.newp input,.phead input{font:inherit;font-size:13px;width:100%;background:none;border:0;border-bottom:1px solid var(--mute);color:var(--ink);padding:4px 0;outline:0}
+.content{padding-top:24px}
+.opts{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px}
 .opts button{font-size:12px;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--mute)}
 .opts button:hover,.opts button[aria-pressed=true]{color:var(--ink);border-color:var(--mute)}
 
-.add{margin:18px 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--box)}
+.add{margin:0 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--box)}
 .add:focus-within{border-color:var(--mute)}
 .add .l{display:flex;gap:6px;padding:6px}
 .add input,textarea{font:inherit;color:var(--ink);background:transparent;border:0;outline:0;width:100%}
@@ -69,5 +77,29 @@ h2 span{display:block;font-weight:400;color:var(--mute);font-size:14px}
 .edit .acts .sp{flex:1}
 .empty{padding:40px 0;color:var(--mute);font-size:14px}
 .back{display:inline-block;font-size:12px;margin:18px 0 0;color:var(--mute)}
-.foot{padding:28px 16px 60px;font-size:12px;color:var(--mute)}
+.foot{padding:28px 0 60px;font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.entry.flash{animation:none}}
+
+.pick{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:var(--mute);margin:2px 0 8px}
+.pick label{display:flex;align-items:center;gap:6px}
+select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;max-width:260px}
+.pick input{font:inherit;font-size:13px;background:none;border:0;border-bottom:1px solid var(--mute);color:var(--ink);padding:3px 0;outline:0;width:160px}
+.phead{padding:14px 0 0}
+.phead:empty{display:none}
+.phead h2{font-size:18px;margin:0}
+.phead .sub{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:2px}
+.phead button{background:none;border:0;padding:0;color:var(--mute);cursor:pointer;font-size:12px}
+.phead button:hover{color:var(--ink)}
+.phead .warn{color:#c2412d}
+.edit .pick{margin-top:10px}
+.inpage{color:var(--mute)}
+@media(max-width:760px){
+ .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+ .side{position:static;max-height:none;padding:22px 0 8px;border-bottom:1px solid var(--line)}
+ .side h1{margin-bottom:10px}
+ .pages{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
+ .pages a{padding:3px 0}
+ .pages .sep{display:none}
+ .opts{margin-top:10px}
+ .content{padding-top:16px}
+}

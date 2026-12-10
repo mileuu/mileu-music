@@ -7,7 +7,7 @@ const BASE = "/mileu-music"; // GitHub Pages path: https://<user>.github.io/mile
 const ROOT = __dirname;
 const OUT = path.join(ROOT, "docs");
 
-function build(entries) {
+function build(entries, pages = []) {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   const pub = (f) => fs.readFileSync(path.join(ROOT, "public", f), "utf8");
@@ -23,6 +23,7 @@ function build(entries) {
   fs.writeFileSync(path.join(OUT, "app.js"), pub("app.js"));
   fs.writeFileSync(path.join(OUT, "style.css"), pub("style.css"));
   fs.writeFileSync(path.join(OUT, "entries.json"), JSON.stringify(entries, null, 1));
+  fs.writeFileSync(path.join(OUT, "pages.json"), JSON.stringify(pages, null, 1));
   fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
   return entries.length;
 }
@@ -30,7 +31,7 @@ function build(entries) {
 module.exports = { build, BASE };
 
 if (require.main === module) {
-  const { readAll } = require("./server.js");
-  console.log(`Built docs/ with ${build(readAll())} albums.`);
+  const { readAll, readPages } = require("./server.js");
+  console.log(`Built docs/ with ${build(readAll(), readPages())} albums.`);
   process.exit(0);
 }
