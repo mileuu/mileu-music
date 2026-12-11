@@ -181,7 +181,7 @@ function card(e, showPage, pos) {
     <span class="r"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(host(e.url))} ↗</a>${mv}${ed || RO ? "" : `<button data-act="edit">edit</button>`}</span></div>
   <h2><a href="${u(`/e/${encodeURIComponent(e.slug)}`)}" data-nav>${esc(e.title)}</a><span>${esc(e.artist)}</span></h2>
   <div class="player">${e.cover ? `<a class="art" href="${esc(e.url)}" target="_blank" rel="noopener" tabindex="-1"><img src="${esc(coverSize(e.cover, 16))}" alt="" loading="lazy"></a>` : ""}<iframe src="${esc(playerSrc(e))}" loading="lazy" title="${esc(e.title)} by ${esc(e.artist)}" seamless></iframe></div>
-  <div class="tags">${(e.genres || []).map((g) => `<a href="#" data-g="${esc(g)}">${esc(g)}</a>`).join("")}</div>
+  <div class="tags">${(e.genres || []).map((g) => `<span>${esc(g)}</span>`).join("")}</div>
   ${ed ? editor(e) : `<div class="note">${paras(e.note)}</div>`}
 </article>`;
 }
@@ -236,11 +236,10 @@ function viewHome() {
     return `<div class="home">${note}<p class="empty">${RO ? "Nothing published yet." : "<b>No pages yet.</b> Make your first one with <b>+ New page</b> at the top, then add albums to it."}</p></div>`;
   }
   const [f, ...rest] = pages;
-  const latest = inPage(f.slug)[0];
   return `<div class="home">${note}
   <a class="feat" href="${pageUrl(f)}" data-nav>${collage(f)}
     <div>${kick(f)}<h2>${esc(f.name)}</h2>${paras(f.description, false)}
-    ${latest ? `<div class="latest">Latest: ${esc(latest.artist)}, ${esc(latest.title)}</div>` : ""}</div></a>
+</div></a>
   ${rest.length ? `<div class="grid">${rest.map(pageCard).join("")}</div>` : ""}
 </div>`;
 }
@@ -252,7 +251,7 @@ function morePages(exclude) {
 
 function viewPage(p) {
   return `${pageHead(p)}
-  <div class="col"><div class="bar"><input id="q" type="search" placeholder="Search this page" aria-label="Search this page" value="${esc(query)}"><div class="filter" id="filter"></div></div>
+  <div class="col"><div class="bar"><input id="q" type="search" placeholder="Search this page" aria-label="Search this page" value="${esc(query)}"></div>
   <div id="list"></div><div class="foot" id="foot"></div></div>
   ${morePages(p.slug)}`;
 }
