@@ -1,5 +1,148 @@
 [
  {
+  "slug": "leenalchi-here-comes-that-crow",
+  "url": "https://leenalchi.bandcamp.com/album/here-comes-that-crow",
+  "type": "a",
+  "id": 3531974108,
+  "title": "Here Comes That Crow",
+  "artist": "LEENALCHI",
+  "cover": "https://f4.bcbits.com/img/a3309817039_10.jpg",
+  "released": "2026-06-12",
+  "genres": [
+   "fusion gugak",
+   "new wave",
+   "psychedelic pop"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 3083817934,
+  "tracks": [
+   {
+    "id": 1622633692,
+    "num": 1,
+    "title": "Hihi Haha",
+    "dur": 221,
+    "play": true
+   },
+   {
+    "id": 1585382690,
+    "num": 2,
+    "title": "Bird",
+    "dur": 219,
+    "play": true
+   },
+   {
+    "id": 3083817934,
+    "num": 3,
+    "title": "Here Comes That Crow",
+    "dur": 169,
+    "play": true
+   },
+   {
+    "id": 2512470286,
+    "num": 4,
+    "title": "Let’s Live for Today",
+    "dur": 127,
+    "play": true
+   },
+   {
+    "id": 162468112,
+    "num": 5,
+    "title": "Look At Me Look At Me",
+    "dur": 205,
+    "play": true
+   },
+   {
+    "id": 2225341550,
+    "num": 6,
+    "title": "Ultimate Prescription",
+    "dur": 419,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T12:55:11.120Z",
+  "updated": "2026-12-11T12:55:39.250Z",
+  "note": ""
+ },
+ {
+  "slug": "sueter7-todo-salio-bien-en-la-sencilla-villa-quien",
+  "url": "https://sueter7.bandcamp.com/album/todo-sali-bien-en-la-sencilla-villa-qui-n",
+  "type": "a",
+  "id": 1448127127,
+  "title": "Todo Salió Bien en la Sencilla Villa Quién",
+  "artist": "sueter7",
+  "cover": "https://f4.bcbits.com/img/a1210256895_10.jpg",
+  "released": "2026-05-27",
+  "genres": [
+   "bedroom pop",
+   "indietronica",
+   "midwest emo",
+   "glitch pop"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 1703134215,
+  "tracks": [
+   {
+    "id": 1703134215,
+    "num": 1,
+    "title": "Escritorio",
+    "dur": 399,
+    "play": true
+   },
+   {
+    "id": 825691225,
+    "num": 2,
+    "title": "Confluencias",
+    "dur": 220,
+    "play": true
+   },
+   {
+    "id": 700168360,
+    "num": 3,
+    "title": "Enero Cuervo",
+    "dur": 334,
+    "play": true
+   },
+   {
+    "id": 1516447056,
+    "num": 4,
+    "title": "De Chungking a Mendoza",
+    "dur": 323,
+    "play": true
+   },
+   {
+    "id": 3122259069,
+    "num": 5,
+    "title": "Mapache",
+    "dur": 253,
+    "play": true
+   },
+   {
+    "id": 818972106,
+    "num": 6,
+    "title": "Almohadas",
+    "dur": 311,
+    "play": true
+   },
+   {
+    "id": 211704171,
+    "num": 7,
+    "title": "Miedos de Transporte",
+    "dur": 309,
+    "play": true
+   },
+   {
+    "id": 772029876,
+    "num": 8,
+    "title": "Todo Salió Bien (Carta para un amigo)",
+    "dur": 555,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T12:47:52.508Z",
+  "updated": "2026-12-11T12:49:15.081Z",
+  "note": ""
+ },
+ {
   "slug": "adrian-rew-slot-machine-music-vol-1-2-field-recordings-from-middle-american-casi",
   "url": "https://deathisnot.bandcamp.com/album/slot-machine-music-vol-1-2-field-recordings-from-middle-american-casinos",
   "type": "a",
@@ -849,6 +992,7 @@
   "released": "2026-01-05",
   "genres": [
    "experimental jazz rock",
+   "progressive",
    "art rock"
   ],
   "page": "best-albums-of-2026",
@@ -898,7 +1042,7 @@
    }
   ],
   "added": "2026-12-11T10:40:28.669Z",
-  "updated": "2026-12-11T11:47:19.653Z",
+  "updated": "2026-12-11T12:50:15.678Z",
   "note": ""
  },
  {
