@@ -20,7 +20,6 @@ Then open http://localhost:4321. Keep the window running while you use it; close
 - Inside a page, the add bar is already set to that page. **edit page** changes its name, description and cover style (Stack, Mosaic, Strips, Duotone, Scatter, Pixel, Type, Halftone, Mirror, Glitch); **delete page** keeps its albums so you can move them.
 - Use the ↑ ↓ arrows on an album to reorder it inside its page. The first albums are the ones used for the page's cover.
 - Click **edit** on an album to change its note, page, track or tags (type a tag and press Enter to add it, × to remove it, or click a tag to rename it), refresh it from Bandcamp, or delete it.
-- **Night / Plain** and **Slim player** are at the top right.
 
 ## The web version
 

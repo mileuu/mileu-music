@@ -7,17 +7,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"plain");document.documentElement.dataset.look=t;if(localStorage.getItem("slim")==="1")document.documentElement.classList.add("slim")}catch(_){document.documentElement.dataset.look="plain"}</script>
+<script>try{document.documentElement.dataset.look=localStorage.getItem("theme")==="night"?"night":"plain"}catch(_){document.documentElement.dataset.look="plain"}</script>
 </head>
 <body>
 <header class="top"><div class="in">
-  <a href="/" data-nav id="home" class="logo">mileu-music</a>
+  <div class="brand"><a href="/" data-nav id="home" class="logo">mileu-music</a>
+  <a id="pubLink" class="publink" href="https://mileuu.github.io/mileu-music/" target="_blank" rel="noopener">mileuu.github.io/mileu-music ↗</a></div>
   <div class="opts">
     <button id="addAlbum" type="button" class="tool">+ Add album</button>
     <button id="newPageBtn" type="button" class="tool">+ New page</button>
-    <button id="look" type="button" aria-label="Switch plain or night">Night</button>
-    <button id="slim" type="button" aria-pressed="false">Slim player</button>
     <button id="push" type="button" title="Update the public page on GitHub">Push to web</button>
+    <button id="look" type="button" class="icon" aria-label="Switch to night"></button>
   </div>
 </div></header>
 
