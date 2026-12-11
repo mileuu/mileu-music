@@ -46,14 +46,17 @@ $("home").setAttribute("href", u("/"));
 // ---------- look ----------
 const isNight = () => root.dataset.look === "night";
 function syncOpts() {
-  $("look").textContent = isNight() ? "Plain" : "Night";
-  $("slim").setAttribute("aria-pressed", root.classList.contains("slim"));
+  const n = isNight();
+  $("look").innerHTML = n
+    ? `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>`
+    : `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>`;
+  $("look").setAttribute("aria-label", n ? "Switch to light" : "Switch to night");
+  $("look").title = n ? "Light" : "Night";
 }
 $("look").addEventListener("click", () => { root.dataset.look = isNight() ? "plain" : "night"; store.set("theme", root.dataset.look); syncOpts(); render(); });
-$("slim").addEventListener("click", () => { const on = root.classList.toggle("slim"); store.set("slim", on ? "1" : "0"); syncOpts(); render(); });
 syncOpts();
 
-if (RO) ["add", "msg", "push", "addAlbum", "newPageBtn", "newp"].forEach((id) => { $(id).hidden = true; });
+if (RO) ["add", "msg", "push", "addAlbum", "newPageBtn", "newp", "pubLink"].forEach((id) => { $(id).hidden = true; });
 else $("push").addEventListener("click", async () => {
   const b = $("push"); b.disabled = true; b.textContent = "Pushing…"; say("");
   try { const r = await api("POST", "/api/push"); say(r.message); }
@@ -62,12 +65,11 @@ else $("push").addEventListener("click", async () => {
 });
 
 function playerSrc(e) {
-  const slim = root.classList.contains("slim");
   const bg = isNight() ? "333333" : "ffffff";
   const link = isNight() ? "d9a066" : "1a7fa8";
   const kind = e.type === "t" ? "track" : "album";
   const track = e.type === "a" && e.track ? `track=${encodeURIComponent(e.track)}/` : "";
-  return `https://bandcamp.com/EmbeddedPlayer/${kind}=${encodeURIComponent(e.id)}/size=${slim ? "small" : "large"}/bgcol=${bg}/linkcol=${link}/artwork=small/tracklist=false/transparent=true/${track}`;
+  return `https://bandcamp.com/EmbeddedPlayer/${kind}=${encodeURIComponent(e.id)}/size=large/bgcol=${bg}/linkcol=${link}/artwork=none/tracklist=false/transparent=true/${track}`;
 }
 
 // ---------- helpers ----------
@@ -76,7 +78,13 @@ const fmtMonth = (d) => { const m = /^(\d{4})-(\d{2})/.exec(d || ""); return m ?
 const fmtDay = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
 const fmtTime = (s) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
 const host = (x) => { try { return new URL(x).host; } catch { return "bandcamp"; } };
-const paras = (t) => { const s = String(t || "").replace(/\r/g, "").trim(); return s ? `<p class="txt">${esc(s)}</p>` : ""; };
+// Writing: [words](https://link) becomes a link, *words* becomes italic. links:false for text inside a clickable card.
+function rich(t, links = true) {
+  return esc(String(t || "").replace(/\r/g, "").trim())
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, w, h) => links ? `<a href="${h}" target="_blank" rel="noopener">${w}</a>` : w)
+    .replace(/(^|[\s(“"])\*([^*\n]+?)\*(?=$|[\s.,;:!?)”"])/g, "$1<i>$2</i>");
+}
+const paras = (t, links = true) => { const s = String(t || "").trim(); return s ? `<p class="txt">${rich(s, links)}</p>` : ""; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const pageOf = (slug) => pages.find((p) => p.slug === slug);
 function inPage(slug) {
@@ -158,7 +166,7 @@ function collage(p, style) {
 const kick = (p) => `<div class="kick"><b>${plural(inPage(p.slug).length, "album")}</b><span>·</span><span>${esc(fmtDay(p.created))}</span></div>`;
 
 function pageCard(p) {
-  return `<a class="card" href="${pageUrl(p)}" data-nav>${collage(p)}${kick(p)}<h3>${esc(p.name)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ""}</a>`;
+  return `<a class="card" href="${pageUrl(p)}" data-nav>${collage(p)}${kick(p)}<h3>${esc(p.name)}</h3>${paras(p.description, false)}</a>`;
 }
 
 // ---------- album card ----------
@@ -172,7 +180,7 @@ function card(e, showPage, pos) {
   <div class="meta"><span>${esc(when)}${when && pg ? " · " : ""}${pg}</span>
     <span class="r"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(host(e.url))} ↗</a>${mv}${ed || RO ? "" : `<button data-act="edit">edit</button>`}</span></div>
   <h2><a href="${u(`/e/${encodeURIComponent(e.slug)}`)}" data-nav>${esc(e.title)}</a><span>${esc(e.artist)}</span></h2>
-  <div class="player"><iframe src="${esc(playerSrc(e))}" loading="lazy" title="${esc(e.title)} by ${esc(e.artist)}" seamless></iframe></div>
+  <div class="player">${e.cover ? `<a class="art" href="${esc(e.url)}" target="_blank" rel="noopener" tabindex="-1"><img src="${esc(coverSize(e.cover, 16))}" alt="" loading="lazy"></a>` : ""}<iframe src="${esc(playerSrc(e))}" loading="lazy" title="${esc(e.title)} by ${esc(e.artist)}" seamless></iframe></div>
   <div class="tags">${(e.genres || []).map((g) => `<a href="#" data-g="${esc(g)}">${esc(g)}</a>`).join("")}</div>
   ${ed ? editor(e) : `<div class="note">${paras(e.note)}</div>`}
 </article>`;
@@ -231,7 +239,7 @@ function viewHome() {
   const latest = inPage(f.slug)[0];
   return `<div class="home">${note}
   <a class="feat" href="${pageUrl(f)}" data-nav>${collage(f)}
-    <div>${kick(f)}<h2>${esc(f.name)}</h2>${paras(f.description)}
+    <div>${kick(f)}<h2>${esc(f.name)}</h2>${paras(f.description, false)}
     ${latest ? `<div class="latest">Latest: ${esc(latest.artist)}, ${esc(latest.title)}</div>` : ""}</div></a>
   ${rest.length ? `<div class="grid">${rest.map(pageCard).join("")}</div>` : ""}
 </div>`;
@@ -727,6 +735,59 @@ function endDrag(ok) {
 }
 document.addEventListener("pointerup", () => endDrag(true));
 document.addEventListener("pointercancel", () => endDrag(false));
+
+// ---------- links while writing ----------
+// Select words, then paste a link (or press Cmd+K / click "link") to turn them into [words](link).
+function wrapLink(ta, href) {
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  const words = ta.value.slice(a, b).replace(/^\s+|\s+$/g, "") || href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  const out = `[${words}](${href})`;
+  ta.focus(); ta.setSelectionRange(a, b);
+  if (!document.execCommand("insertText", false, out)) ta.setRangeText(out, a, b, "end");
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
+const isUrl = (v) => /^https?:\/\/\S+$/i.test(v.trim());
+document.addEventListener("paste", (ev) => {
+  const ta = ev.target;
+  if (!(ta instanceof HTMLTextAreaElement) || ta.selectionStart === ta.selectionEnd) return;
+  const v = (ev.clipboardData && ev.clipboardData.getData("text")) || "";
+  if (!isUrl(v)) return;
+  ev.preventDefault(); wrapLink(ta, v.trim());
+});
+function askLink(ta) {
+  document.querySelector(".linkbar")?.remove();
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  const bar = document.createElement("div");
+  bar.className = "linkbar";
+  bar.innerHTML = `<span>Link${a !== b ? ` for “${esc(ta.value.slice(a, b).slice(0, 40))}”` : ""}</span><input type="url" placeholder="https://…" aria-label="Link address"><button type="button" class="btn">Add</button><button type="button" class="btn q">Cancel</button>`;
+  ta.after(bar);
+  const inp = bar.querySelector("input"); inp.focus();
+  const done = (ok) => { const h = inp.value.trim(); bar.remove(); ta.focus(); ta.setSelectionRange(a, b); if (ok && h) wrapLink(ta, /^https?:\/\//i.test(h) ? h : "https://" + h); };
+  bar.querySelector(".btn").onclick = () => done(true);
+  bar.querySelector(".q").onclick = () => done(false);
+  inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); done(true); } if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(false); } });
+}
+document.addEventListener("keydown", (ev) => {
+  if (ev.target instanceof HTMLTextAreaElement && (ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); askLink(ev.target); }
+}, true);
+// a small "link" helper under each text box
+function addLinkHelp(root0) {
+  (root0 || document).querySelectorAll("textarea:not([data-lh])").forEach((ta) => {
+    ta.dataset.lh = "1";
+    const h = document.createElement("div");
+    h.className = "linkhelp";
+    h.innerHTML = `<button type="button" data-linkbtn>link</button> <span>select words and paste a link, or ⌘K · *italic*</span>`;
+    ta.after(h);
+  });
+}
+document.addEventListener("mousedown", (ev) => { if (ev.target.closest("[data-linkbtn]")) ev.preventDefault(); });
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-linkbtn]"); if (!b) return;
+  const ta = b.parentElement.previousElementSibling;
+  if (ta instanceof HTMLTextAreaElement) askLink(ta);
+});
+new MutationObserver(() => addLinkHelp()).observe(document.body, { childList: true, subtree: true });
+addLinkHelp();
 
 load();
 }
