@@ -1,5 +1,72 @@
 [
  {
+  "slug": "adrian-rew-slot-machine-music-vol-1-2-field-recordings-from-middle-american-casi",
+  "url": "https://deathisnot.bandcamp.com/album/slot-machine-music-vol-1-2-field-recordings-from-middle-american-casinos",
+  "type": "a",
+  "id": 3009849875,
+  "title": "Slot Machine Music, Vol. 1 & 2: Field Recordings from Middle American Casinos",
+  "artist": "Adrian Rew",
+  "cover": "https://f4.bcbits.com/img/a0320761846_10.jpg",
+  "released": "2026-05-20",
+  "genres": [
+   "field recordings",
+   "archival",
+   "devotional",
+   "blues",
+   "folk",
+   "gospel"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2898224735,
+  "tracks": [
+   {
+    "id": 2898224735,
+    "num": 1,
+    "title": "3/31/2013 - Horseshoe Casino, Cleveland, OH",
+    "dur": 1140,
+    "play": true
+   },
+   {
+    "id": 1083397508,
+    "num": 2,
+    "title": "6/23/2013 - Horseshoe Casino, Hammond, IN",
+    "dur": 823,
+    "play": true
+   },
+   {
+    "id": 3435641229,
+    "num": 3,
+    "title": "7/3/2013 - Grand Victoria Casino, Elgin, IL",
+    "dur": 234,
+    "play": true
+   },
+   {
+    "id": 2474835035,
+    "num": 4,
+    "title": "1/1/2014 - Greektown Casino, Detroit, MI",
+    "dur": 533,
+    "play": true
+   },
+   {
+    "id": 3704184173,
+    "num": 5,
+    "title": "1/11/2014 - Majestic Star Casino, Gary, IN",
+    "dur": 761,
+    "play": true
+   },
+   {
+    "id": 2777944108,
+    "num": 6,
+    "title": "1/1/2014 - MotorCity Casino, Detroit, MI",
+    "dur": 920,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T11:57:30.957Z",
+  "updated": "2026-12-11T11:57:47.308Z",
+  "note": ""
+ },
+ {
   "slug": "zeynep-toraman-the-same-moonlight",
   "url": "https://anothertimbre.bandcamp.com/album/the-same-moonlight",
   "type": "a",
@@ -9,8 +76,8 @@
   "cover": "https://f4.bcbits.com/img/a3007484604_10.jpg",
   "released": "2026-10-24",
   "genres": [
-   "avant-garde",
    "contemporary classical",
+   "avant-garde",
    "improvisation",
    "minimalist"
   ],
@@ -54,7 +121,7 @@
    }
   ],
   "added": "2026-12-11T11:16:06.913Z",
-  "updated": "2026-12-11T11:33:19.931Z",
+  "updated": "2026-12-11T11:46:00.536Z",
   "note": ""
  },
  {
@@ -68,9 +135,9 @@
   "released": "2026-07-24",
   "genres": [
    "free jazz",
+   "nu-metal",
    "fusion",
-   "punk",
-   "nu-metal"
+   "punk"
   ],
   "page": "best-albums-of-2026",
   "track": 2496574229,
@@ -147,7 +214,7 @@
    }
   ],
   "added": "2026-12-11T11:10:58.606Z",
-  "updated": "2026-12-11T11:11:30.036Z",
+  "updated": "2026-12-11T11:46:08.171Z",
   "note": ""
  },
  {
@@ -262,8 +329,8 @@
   "cover": "https://f4.bcbits.com/img/a3289090005_10.jpg",
   "released": "2026-04-10",
   "genres": [
-   "chamber pop",
    "progressive folk",
+   "chamber pop",
    "singer-songwritter"
   ],
   "page": "best-albums-of-2026",
@@ -327,7 +394,7 @@
    }
   ],
   "added": "2026-12-11T11:03:58.015Z",
-  "updated": "2026-12-11T11:05:46.558Z",
+  "updated": "2026-12-11T11:45:44.269Z",
   "note": ""
  },
  {
@@ -340,13 +407,10 @@
   "cover": "https://f4.bcbits.com/img/a2031554724_10.jpg",
   "released": "2026-11-12",
   "genres": [
-   "electronic",
-   "experimental",
-   "drone",
-   "improvisation",
-   "improvised music",
    "noise",
-   "techno"
+   "drone",
+   "electronic",
+   "improvised music"
   ],
   "page": "best-albums-of-2026",
   "track": 3698265784,
@@ -374,6 +438,7 @@
    }
   ],
   "added": "2026-12-11T11:00:53.657Z",
+  "updated": "2026-12-11T11:46:29.971Z",
   "note": ""
  },
  {
@@ -386,7 +451,6 @@
   "cover": "https://f4.bcbits.com/img/a2492738767_10.jpg",
   "released": "2026-09-30",
   "genres": [
-   "rock",
    "mathcore",
    "noise rock"
   ],
@@ -472,7 +536,7 @@
    }
   ],
   "added": "2026-12-11T10:58:05.631Z",
-  "updated": "2026-12-11T10:58:16.254Z",
+  "updated": "2026-12-11T11:46:43.727Z",
   "note": ""
  },
  {
@@ -685,7 +749,7 @@
    }
   ],
   "added": "2026-12-11T10:45:54.014Z",
-  "updated": "2026-12-11T10:47:27.638Z",
+  "updated": "2026-12-11T11:45:27.784Z",
   "note": ""
  },
  {
@@ -699,8 +763,8 @@
   "released": "2026-12-07",
   "genres": [
    "latin electronic",
-   "rap",
    "epic collage",
+   "rap",
    "hexd"
   ],
   "page": "best-albums-of-2026",
@@ -771,7 +835,7 @@
    }
   ],
   "added": "2026-12-11T10:44:43.348Z",
-  "updated": "2026-12-11T10:54:58.710Z",
+  "updated": "2026-12-11T11:46:53.144Z",
   "note": ""
  },
  {
@@ -784,9 +848,8 @@
   "cover": "https://f4.bcbits.com/img/a0347392075_10.jpg",
   "released": "2026-01-05",
   "genres": [
-   "rock",
-   "art rock",
-   "experimental jazz rock"
+   "experimental jazz rock",
+   "art rock"
   ],
   "page": "best-albums-of-2026",
   "track": 2652266553,
@@ -835,6 +898,7 @@
    }
   ],
   "added": "2026-12-11T10:40:28.669Z",
+  "updated": "2026-12-11T11:47:19.653Z",
   "note": ""
  },
  {
@@ -847,8 +911,8 @@
   "cover": "https://f4.bcbits.com/img/a1287044215_10.jpg",
   "released": "2026-05-15",
   "genres": [
-   "alternative",
    "hip-hop",
+   "alternative",
    "punk",
    "rap",
    "funk"
@@ -864,7 +928,7 @@
    }
   ],
   "added": "2026-12-10T14:46:40.254Z",
-  "updated": "2026-12-11T10:49:21.078Z",
+  "updated": "2026-12-11T11:45:51.133Z",
   "note": "hip"
  },
  {
@@ -877,11 +941,11 @@
   "cover": "https://f4.bcbits.com/img/a1950836262_10.jpg",
   "released": "2026-05-26",
   "genres": [
-   "alternative",
-   "fuzz",
    "indie",
-   "post punk",
    "shoegaze",
+   "alternative",
+   "post punk",
+   "fuzz",
    "noise-pop"
   ],
   "page": "best-albums-of-2026",
@@ -955,6 +1019,7 @@
    }
   ],
   "added": "2026-12-10T14:44:59.253Z",
+  "updated": "2026-12-11T11:47:10.065Z",
   "note": "i like this a lot"
  }
 ]
