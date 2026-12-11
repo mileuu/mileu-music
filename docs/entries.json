@@ -1,5 +1,843 @@
 [
  {
+  "slug": "zeynep-toraman-the-same-moonlight",
+  "url": "https://anothertimbre.bandcamp.com/album/the-same-moonlight",
+  "type": "a",
+  "id": 699537560,
+  "title": "The Same Moonlight",
+  "artist": "Zeynep Toraman",
+  "cover": "https://f4.bcbits.com/img/a3007484604_10.jpg",
+  "released": "2026-10-24",
+  "genres": [
+   "avant-garde",
+   "contemporary classical",
+   "improvisation",
+   "minimalist"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2421644937,
+  "tracks": [
+   {
+    "id": 1991905783,
+    "num": 1,
+    "title": "The Same Moonlight",
+    "dur": 752,
+    "play": false
+   },
+   {
+    "id": 3109540700,
+    "num": 2,
+    "title": "Looks but Glances",
+    "dur": 968,
+    "play": false
+   },
+   {
+    "id": 2457109923,
+    "num": 3,
+    "title": "Long Lurking in the Sky",
+    "dur": 988,
+    "play": false
+   },
+   {
+    "id": 2421644937,
+    "num": 4,
+    "title": "streaming extract 'The Same Moonlight'",
+    "dur": 256,
+    "play": true
+   },
+   {
+    "id": 4080130179,
+    "num": 5,
+    "title": "streaming extract 'Looks but Glances'",
+    "dur": 255,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T11:16:06.913Z",
+  "updated": "2026-12-11T11:33:19.931Z",
+  "note": ""
+ },
+ {
+  "slug": "nu-jazz-un-jazz",
+  "url": "https://ilovenujazz.bandcamp.com/album/un-jazz",
+  "type": "a",
+  "id": 2261262490,
+  "title": "Un Jazz",
+  "artist": "Nu Jazz",
+  "cover": "https://f4.bcbits.com/img/a1901905502_10.jpg",
+  "released": "2026-07-24",
+  "genres": [
+   "free jazz",
+   "fusion",
+   "punk",
+   "nu-metal"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2496574229,
+  "tracks": [
+   {
+    "id": 688349011,
+    "num": 1,
+    "title": "Return Of The Rant",
+    "dur": 578,
+    "play": true
+   },
+   {
+    "id": 248620843,
+    "num": 2,
+    "title": "In My City",
+    "dur": 454,
+    "play": true
+   },
+   {
+    "id": 665602623,
+    "num": 3,
+    "title": "Sublimination",
+    "dur": 99,
+    "play": true
+   },
+   {
+    "id": 2496574229,
+    "num": 4,
+    "title": "369",
+    "dur": 318,
+    "play": true
+   },
+   {
+    "id": 382977738,
+    "num": 5,
+    "title": "Vaporization",
+    "dur": 166,
+    "play": true
+   },
+   {
+    "id": 1050616586,
+    "num": 6,
+    "title": "Rearview",
+    "dur": 457,
+    "play": true
+   },
+   {
+    "id": 1111938549,
+    "num": 7,
+    "title": "Who Do You Work For",
+    "dur": 439,
+    "play": true
+   },
+   {
+    "id": 1439780218,
+    "num": 8,
+    "title": "Recombination",
+    "dur": 226,
+    "play": true
+   },
+   {
+    "id": 3243088006,
+    "num": 9,
+    "title": "I (V)",
+    "dur": 366,
+    "play": true
+   },
+   {
+    "id": 4102298114,
+    "num": 10,
+    "title": "Civil War",
+    "dur": 298,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T11:10:58.606Z",
+  "updated": "2026-12-11T11:11:30.036Z",
+  "note": ""
+ },
+ {
+  "slug": "tome-silva-na-sobreda",
+  "url": "https://cafetrarecords.bandcamp.com/album/na-sobreda",
+  "type": "a",
+  "id": 2571086404,
+  "title": "Na Sobreda",
+  "artist": "Tomé Silva",
+  "cover": "https://f4.bcbits.com/img/a0205166964_10.jpg",
+  "released": "2026-07-07",
+  "genres": [
+   "devotional",
+   "alternative folk",
+   "bedroom recordings",
+   "emo",
+   "indie",
+   "singer-songwriter"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 4023896715,
+  "tracks": [
+   {
+    "id": 383089713,
+    "num": 1,
+    "title": "Amigo / Coragem",
+    "dur": 261,
+    "play": true
+   },
+   {
+    "id": 3616017762,
+    "num": 2,
+    "title": "Bem Demais",
+    "dur": 190,
+    "play": true
+   },
+   {
+    "id": 4253550177,
+    "num": 3,
+    "title": "Máquina do Tempo",
+    "dur": 214,
+    "play": true
+   },
+   {
+    "id": 4023896715,
+    "num": 4,
+    "title": "Cosmos",
+    "dur": 179,
+    "play": true
+   },
+   {
+    "id": 1774759295,
+    "num": 5,
+    "title": "Meias Molhadas",
+    "dur": 221,
+    "play": true
+   },
+   {
+    "id": 260074254,
+    "num": 6,
+    "title": "Corta Cola",
+    "dur": 153,
+    "play": true
+   },
+   {
+    "id": 1812230458,
+    "num": 7,
+    "title": "Enfim",
+    "dur": 263,
+    "play": true
+   },
+   {
+    "id": 3647266592,
+    "num": 8,
+    "title": "Hóstia",
+    "dur": 266,
+    "play": true
+   },
+   {
+    "id": 124455689,
+    "num": 9,
+    "title": "Quarto Escuro",
+    "dur": 204,
+    "play": true
+   },
+   {
+    "id": 4278685540,
+    "num": 10,
+    "title": "Visita de Estudo",
+    "dur": 247,
+    "play": true
+   },
+   {
+    "id": 3235239609,
+    "num": 11,
+    "title": "5 Meses / Sem Casa",
+    "dur": 353,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T11:09:02.870Z",
+  "updated": "2026-12-11T11:09:58.800Z",
+  "note": ""
+ },
+ {
+  "slug": "my-new-band-believe-my-new-band-believe",
+  "url": "https://mynewbandbelieve.bandcamp.com/album/my-new-band-believe",
+  "type": "a",
+  "id": 1499951645,
+  "title": "My New Band Believe",
+  "artist": "My New Band Believe",
+  "cover": "https://f4.bcbits.com/img/a3289090005_10.jpg",
+  "released": "2026-04-10",
+  "genres": [
+   "chamber pop",
+   "progressive folk",
+   "singer-songwritter"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2834473607,
+  "tracks": [
+   {
+    "id": 2834473607,
+    "num": 1,
+    "title": "Target Practice",
+    "dur": 126,
+    "play": true
+   },
+   {
+    "id": 3619781943,
+    "num": 2,
+    "title": "In the Blink of an Eye",
+    "dur": 314,
+    "play": false
+   },
+   {
+    "id": 1785144013,
+    "num": 3,
+    "title": "Heart of Darkness",
+    "dur": 511,
+    "play": false
+   },
+   {
+    "id": 4022979227,
+    "num": 4,
+    "title": "Love Story",
+    "dur": 226,
+    "play": true
+   },
+   {
+    "id": 1756595173,
+    "num": 5,
+    "title": "Pearls",
+    "dur": 210,
+    "play": false
+   },
+   {
+    "id": 1026993537,
+    "num": 6,
+    "title": "Opposite Teacher",
+    "dur": 173,
+    "play": false
+   },
+   {
+    "id": 2387531980,
+    "num": 7,
+    "title": "Actress",
+    "dur": 500,
+    "play": false
+   },
+   {
+    "id": 2584374804,
+    "num": 8,
+    "title": "One Night",
+    "dur": 138,
+    "play": false
+   }
+  ],
+  "added": "2026-12-11T11:03:58.015Z",
+  "updated": "2026-12-11T11:05:46.558Z",
+  "note": ""
+ },
+ {
+  "slug": "audrey-chen-nick-klein-album-1",
+  "url": "https://idealrecordings.bandcamp.com/album/album-1",
+  "type": "a",
+  "id": 749943293,
+  "title": "ALBUM 1",
+  "artist": "AUDREY CHEN & NICK KLEIN",
+  "cover": "https://f4.bcbits.com/img/a2031554724_10.jpg",
+  "released": "2026-11-12",
+  "genres": [
+   "electronic",
+   "experimental",
+   "drone",
+   "improvisation",
+   "improvised music",
+   "noise",
+   "techno"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 3698265784,
+  "tracks": [
+   {
+    "id": 3698265784,
+    "num": 1,
+    "title": "A1",
+    "dur": 620,
+    "play": true
+   },
+   {
+    "id": 638222035,
+    "num": 2,
+    "title": "A2",
+    "dur": 810,
+    "play": true
+   },
+   {
+    "id": 2631396503,
+    "num": 3,
+    "title": "B1",
+    "dur": 1213,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T11:00:53.657Z",
+  "note": ""
+ },
+ {
+  "slug": "heroina-heroina",
+  "url": "https://heroinamusica.bandcamp.com/album/hero-na",
+  "type": "a",
+  "id": 1765098025,
+  "title": "Heroína",
+  "artist": "Heroína",
+  "cover": "https://f4.bcbits.com/img/a2492738767_10.jpg",
+  "released": "2026-09-30",
+  "genres": [
+   "rock",
+   "mathcore",
+   "noise rock"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 1004929470,
+  "tracks": [
+   {
+    "id": 3963353366,
+    "num": 1,
+    "title": "Corre",
+    "dur": 64,
+    "play": true
+   },
+   {
+    "id": 3934386767,
+    "num": 2,
+    "title": "Escarro",
+    "dur": 167,
+    "play": true
+   },
+   {
+    "id": 1059937821,
+    "num": 3,
+    "title": "Barbeiro Vasco",
+    "dur": 94,
+    "play": true
+   },
+   {
+    "id": 3375799165,
+    "num": 4,
+    "title": "Casamento",
+    "dur": 92,
+    "play": true
+   },
+   {
+    "id": 450241994,
+    "num": 5,
+    "title": "Lavanda",
+    "dur": 220,
+    "play": true
+   },
+   {
+    "id": 2581228684,
+    "num": 6,
+    "title": "Heroína",
+    "dur": 188,
+    "play": true
+   },
+   {
+    "id": 1004929470,
+    "num": 7,
+    "title": "Carrinha do Lixo",
+    "dur": 83,
+    "play": true
+   },
+   {
+    "id": 3504218050,
+    "num": 8,
+    "title": "Amo-te",
+    "dur": 87,
+    "play": true
+   },
+   {
+    "id": 3225298042,
+    "num": 9,
+    "title": "DiCaprio",
+    "dur": 75,
+    "play": true
+   },
+   {
+    "id": 1114671667,
+    "num": 10,
+    "title": "Vigilante",
+    "dur": 243,
+    "play": true
+   },
+   {
+    "id": 744267844,
+    "num": 11,
+    "title": "Amigo Padre",
+    "dur": 89,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T10:58:05.631Z",
+  "updated": "2026-12-11T10:58:16.254Z",
+  "note": ""
+ },
+ {
+  "slug": "piss-you-made-me-skin-on-linen",
+  "url": "https://pisstheband.bandcamp.com/album/you-made-me-skin-on-linen",
+  "type": "a",
+  "id": 4260690970,
+  "title": "you made me / skin on linen",
+  "artist": "PISS",
+  "cover": "https://f4.bcbits.com/img/a0848761897_10.jpg",
+  "released": "2026-10-30",
+  "genres": [
+   "punk",
+   "hardcore",
+   "noise rock",
+   "sub pop"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2882906465,
+  "tracks": [
+   {
+    "id": 2715797631,
+    "num": 1,
+    "title": "kai and friends",
+    "dur": 53,
+    "play": true
+   },
+   {
+    "id": 1730025501,
+    "num": 2,
+    "title": "i wanted to be a singer",
+    "dur": 160,
+    "play": true
+   },
+   {
+    "id": 2970993266,
+    "num": 3,
+    "title": "andrea I",
+    "dur": 32,
+    "play": true
+   },
+   {
+    "id": 1460785713,
+    "num": 4,
+    "title": "time loop at hot slit",
+    "dur": 117,
+    "play": true
+   },
+   {
+    "id": 426723481,
+    "num": 5,
+    "title": "manon on the trial of gisèle pelicot",
+    "dur": 83,
+    "play": true
+   },
+   {
+    "id": 491699456,
+    "num": 6,
+    "title": "a little girl's horse craze betrays her",
+    "dur": 42,
+    "play": true
+   },
+   {
+    "id": 3245529743,
+    "num": 7,
+    "title": "toni",
+    "dur": 70,
+    "play": true
+   },
+   {
+    "id": 4150269956,
+    "num": 8,
+    "title": "there was a door",
+    "dur": 116,
+    "play": true
+   },
+   {
+    "id": 982140739,
+    "num": 9,
+    "title": "andrea II",
+    "dur": 48,
+    "play": true
+   },
+   {
+    "id": 2915415148,
+    "num": 10,
+    "title": "how can you act opposite to this emotion?",
+    "dur": 134,
+    "play": true
+   },
+   {
+    "id": 2485847214,
+    "num": 11,
+    "title": "blocking a scene you can't remember",
+    "dur": 289,
+    "play": true
+   },
+   {
+    "id": 2395062037,
+    "num": 12,
+    "title": "self-blame with thorn necklace and hummingbird",
+    "dur": 49,
+    "play": true
+   },
+   {
+    "id": 2350155931,
+    "num": 13,
+    "title": "vikki",
+    "dur": 63,
+    "play": true
+   },
+   {
+    "id": 2882906465,
+    "num": 14,
+    "title": "Rote Zora. \"Resistance is Possible.\" Interview, June 1984.",
+    "dur": 175,
+    "play": true
+   },
+   {
+    "id": 3040282620,
+    "num": 15,
+    "title": "i keep trying to change the ending",
+    "dur": 399,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T10:53:41.886Z",
+  "updated": "2026-12-11T10:54:09.748Z",
+  "note": ""
+ },
+ {
+  "slug": "deafkids-cicatrizes-do-futuro",
+  "url": "https://deafkids.bandcamp.com/album/cicatrizes-do-futuro",
+  "type": "a",
+  "id": 43286151,
+  "title": "CICATRIZES DO FUTURO",
+  "artist": "DEAFKIDS",
+  "cover": "https://f4.bcbits.com/img/a4198724449_10.jpg",
+  "released": "2026-05-29",
+  "genres": [
+   "post-industrial",
+   "tamborzão",
+   "experimental"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 1295653632,
+  "tracks": [
+   {
+    "id": 897134113,
+    "num": 1,
+    "title": "PARASITA",
+    "dur": 212,
+    "play": true
+   },
+   {
+    "id": 1295653632,
+    "num": 2,
+    "title": "CICATRIZES",
+    "dur": 321,
+    "play": true
+   },
+   {
+    "id": 2951813529,
+    "num": 3,
+    "title": "PROFECIA",
+    "dur": 201,
+    "play": true
+   },
+   {
+    "id": 4007350302,
+    "num": 4,
+    "title": "SIMULACRO",
+    "dur": 266,
+    "play": true
+   },
+   {
+    "id": 1213315704,
+    "num": 5,
+    "title": "ADVERTÊNCIA",
+    "dur": 335,
+    "play": true
+   },
+   {
+    "id": 368530642,
+    "num": 6,
+    "title": "REFLEXO",
+    "dur": 217,
+    "play": true
+   },
+   {
+    "id": 182559674,
+    "num": 7,
+    "title": "FEITIÇO",
+    "dur": 204,
+    "play": true
+   },
+   {
+    "id": 1666847218,
+    "num": 8,
+    "title": "POSSESSÃO COLETIVA",
+    "dur": 386,
+    "play": true
+   },
+   {
+    "id": 2771328173,
+    "num": 9,
+    "title": "EM TRANSE",
+    "dur": 257,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T10:45:54.014Z",
+  "updated": "2026-12-11T10:47:27.638Z",
+  "note": ""
+ },
+ {
+  "slug": "weed420-olivia",
+  "url": "https://xweed420x.bandcamp.com/album/olivia",
+  "type": "a",
+  "id": 1075151018,
+  "title": "Olivia",
+  "artist": "weed420",
+  "cover": "https://f4.bcbits.com/img/a3339967653_10.jpg",
+  "released": "2026-12-07",
+  "genres": [
+   "latin electronic",
+   "rap",
+   "epic collage",
+   "hexd"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2308688167,
+  "tracks": [
+   {
+    "id": 4183648613,
+    "num": 1,
+    "title": "Clementine (Fracaso) c/ Dexonia",
+    "dur": 482,
+    "play": true
+   },
+   {
+    "id": 3459107635,
+    "num": 2,
+    "title": "No me dejen bailao c/ neva pray",
+    "dur": 442,
+    "play": true
+   },
+   {
+    "id": 585962189,
+    "num": 3,
+    "title": "AZUL...",
+    "dur": 310,
+    "play": true
+   },
+   {
+    "id": 3319031455,
+    "num": 4,
+    "title": "Sssacrificio",
+    "dur": 240,
+    "play": true
+   },
+   {
+    "id": 2447124186,
+    "num": 5,
+    "title": "; gárgolas",
+    "dur": 262,
+    "play": true
+   },
+   {
+    "id": 2308688167,
+    "num": 6,
+    "title": "Olivia (nomeolvides)",
+    "dur": 461,
+    "play": true
+   },
+   {
+    "id": 2801527210,
+    "num": 7,
+    "title": "Incendio / Arundel c/ León Cordero",
+    "dur": 458,
+    "play": true
+   },
+   {
+    "id": 1852732572,
+    "num": 8,
+    "title": "Vámonos de aquí",
+    "dur": 435,
+    "play": true
+   },
+   {
+    "id": 2445440258,
+    "num": 9,
+    "title": "Liara (Wachiman)",
+    "dur": 524,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T10:44:43.348Z",
+  "updated": "2026-12-11T10:54:58.710Z",
+  "note": ""
+ },
+ {
+  "slug": "renatto-olivares-aguas-raras",
+  "url": "https://renattoolivares.bandcamp.com/album/aguas-raras",
+  "type": "a",
+  "id": 4138284258,
+  "title": "Aguas Raras",
+  "artist": "Renatto Olivares",
+  "cover": "https://f4.bcbits.com/img/a0347392075_10.jpg",
+  "released": "2026-01-05",
+  "genres": [
+   "rock",
+   "art rock",
+   "experimental jazz rock"
+  ],
+  "page": "best-albums-of-2026",
+  "track": 2652266553,
+  "tracks": [
+   {
+    "id": 131108682,
+    "num": 1,
+    "title": "Pieles",
+    "dur": 279,
+    "play": true
+   },
+   {
+    "id": 2652266553,
+    "num": 2,
+    "title": "Viroca",
+    "dur": 314,
+    "play": true
+   },
+   {
+    "id": 1586097815,
+    "num": 3,
+    "title": "Miel",
+    "dur": 322,
+    "play": true
+   },
+   {
+    "id": 5985089,
+    "num": 4,
+    "title": "Solace",
+    "dur": 244,
+    "play": true
+   },
+   {
+    "id": 3331905544,
+    "num": 5,
+    "title": "Del Monte",
+    "dur": 255,
+    "play": true
+   },
+   {
+    "id": 606950916,
+    "num": 6,
+    "title": "Trabajo del Tiempo",
+    "dur": 342,
+    "play": true
+   }
+  ],
+  "added": "2026-12-11T10:40:28.669Z",
+  "note": ""
+ },
+ {
   "slug": "genesis-owusu-redstar-wu-the-worldwide-scourge",
   "url": "https://genesisowusu.bandcamp.com/album/redstar-wu-the-worldwide-scourge",
   "type": "a",
@@ -26,6 +864,7 @@
    }
   ],
   "added": "2026-12-10T14:46:40.254Z",
+  "updated": "2026-12-11T10:49:21.078Z",
   "note": "hip"
  },
  {
@@ -117,78 +956,5 @@
   ],
   "added": "2026-12-10T14:44:59.253Z",
   "note": "i like this a lot"
- },
- {
-  "slug": "deafkids-cicatrizes-do-futuro",
-  "url": "https://deafkids.bandcamp.com/album/cicatrizes-do-futuro",
-  "type": "a",
-  "id": 43286151,
-  "title": "CICATRIZES DO FUTURO",
-  "artist": "DEAFKIDS",
-  "cover": "https://f4.bcbits.com/img/a4198724449_10.jpg",
-  "released": "2026-05-29",
-  "genres": [
-   "experimental"
-  ],
-  "page": "best-albums-of-2026",
-  "track": 1295653632,
-  "tracks": [
-   {
-    "id": 897134113,
-    "num": 1,
-    "title": "PARASITA",
-    "dur": 212
-   },
-   {
-    "id": 1295653632,
-    "num": 2,
-    "title": "CICATRIZES",
-    "dur": 321
-   },
-   {
-    "id": 2951813529,
-    "num": 3,
-    "title": "PROFECIA",
-    "dur": 201
-   },
-   {
-    "id": 4007350302,
-    "num": 4,
-    "title": "SIMULACRO",
-    "dur": 266
-   },
-   {
-    "id": 1213315704,
-    "num": 5,
-    "title": "ADVERTÊNCIA",
-    "dur": 335
-   },
-   {
-    "id": 368530642,
-    "num": 6,
-    "title": "REFLEXO",
-    "dur": 217
-   },
-   {
-    "id": 182559674,
-    "num": 7,
-    "title": "FEITIÇO",
-    "dur": 204
-   },
-   {
-    "id": 1666847218,
-    "num": 8,
-    "title": "POSSESSÃO COLETIVA",
-    "dur": 386
-   },
-   {
-    "id": 2771328173,
-    "num": 9,
-    "title": "EM TRANSE",
-    "dur": 257
-   }
-  ],
-  "added": "2026-12-10T14:44:11.461Z",
-  "note": "insane"
  }
 ]

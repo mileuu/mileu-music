@@ -76,7 +76,7 @@ const fmtMonth = (d) => { const m = /^(\d{4})-(\d{2})/.exec(d || ""); return m ?
 const fmtDay = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
 const fmtTime = (s) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
 const host = (x) => { try { return new URL(x).host; } catch { return "bandcamp"; } };
-const paras = (t) => String(t || "").split(/\n\s*\n|\n/).map((s) => s.trim()).filter(Boolean).map((s) => `<p>${esc(s)}</p>`).join("");
+const paras = (t) => { const s = String(t || "").replace(/\r/g, "").trim(); return s ? `<p class="txt">${esc(s)}</p>` : ""; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const pageOf = (slug) => pages.find((p) => p.slug === slug);
 function inPage(slug) {
@@ -164,7 +164,7 @@ function pageCard(p) {
 // ---------- album card ----------
 function card(e, showPage, pos) {
   const ed = editing === e.slug;
-  const mv = !RO && pos && !ed ? `<button data-act="up" title="Move up"${pos.i === 0 ? " disabled" : ""}>↑</button><button data-act="down" title="Move down"${pos.i === pos.n - 1 ? " disabled" : ""}>↓</button>` : "";
+  const mv = !RO && pos && !ed ? `<button class="grip" data-drag title="Drag to move" aria-label="Drag to move">⠿ move</button><button data-act="up" title="Move up"${pos.i === 0 ? " disabled" : ""}>↑</button><button data-act="down" title="Move down"${pos.i === pos.n - 1 ? " disabled" : ""}>↓</button>` : "";
   const p = pageOf(e.page);
   const when = fmtMonth(e.released);
   const pg = showPage && p ? `<a href="${pageUrl(p)}" data-nav>${esc(p.name)}</a>` : "";
@@ -179,7 +179,6 @@ function card(e, showPage, pos) {
 }
 
 function editor(e) {
-  const c = confirmDel === e.slug;
   const tracks = e.tracks || [];
   return `<div class="edit">
   <textarea data-f="note" aria-label="Note" placeholder="A few lines about it…">${esc(e.note)}</textarea>
@@ -191,21 +190,35 @@ function editor(e) {
   </div>
   <div class="gl">Tags</div>
   <div class="chips" data-f="genres">${(e.genres || []).map(chip).join("")}<input class="chipadd" placeholder="add tag" aria-label="Add a tag" size="8"></div>
-  <div class="acts">
+  ${actsHtml(e)}</div>`;
+}
+function actsHtml(e) {
+  const c = confirmDel === e.slug;
+  return `<div class="acts">
     <button class="btn" data-act="save">Save</button>
     <button class="btn q" data-act="cancel">Cancel</button>
     <button class="btn q" data-act="refresh" title="Fetch title, genres and tracks again">Refresh from Bandcamp</button>
     <span class="sp"></span>
     ${c ? `<span style="font-size:12px">Delete for good?</span><button class="btn del" data-act="del-yes">Delete</button><button class="btn q" data-act="del-no">Keep</button>`
         : `<button class="btn del" data-act="del">Delete</button>`}
-  </div></div>`;
+  </div>`;
 }
 
 function chip(g) {
-  return `<span class="chip"><input value="${esc(g)}" aria-label="Tag" size="${Math.max(2, String(g).length)}" data-chip><button type="button" data-chipdel aria-label="Remove ${esc(g)}">×</button></span>`;
+  return `<span class="chip" data-v="${esc(g)}"><span class="t" title="Click to rename, drag to move">${esc(g)}</span><button type="button" data-chipdel aria-label="Remove ${esc(g)}">×</button></span>`;
 }
-const readChips = (box) => [...new Set([...box.querySelectorAll("[data-chip]")].map((i) => i.value.trim().toLowerCase()).filter(Boolean)
+function chipValue(c) { const i = c.querySelector("input"); return (i ? i.value : c.dataset.v).trim().toLowerCase(); }
+const readChips = (box) => [...new Set([...box.querySelectorAll(".chip")].map(chipValue).filter(Boolean)
   .concat(box.querySelector(".chipadd").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)))];
+function renameChip(c) {
+  if (c.querySelector("input")) return;
+  const v = c.dataset.v;
+  c.querySelector(".t").outerHTML = `<input value="${esc(v)}" aria-label="Rename tag" size="${Math.max(2, v.length)}" data-chip>`;
+  const i = c.querySelector("input"); i.focus(); i.select();
+  const done = () => { const nv = i.value.trim().toLowerCase(); if (!nv) { c.remove(); return; } c.dataset.v = nv; i.outerHTML = `<span class="t" title="Click to rename, drag to move">${esc(nv)}</span>`; };
+  i.addEventListener("blur", done, { once: true });
+  i.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === "Escape") { ev.preventDefault(); if (ev.key === "Escape") i.value = v; i.blur(); } });
+}
 
 // ---------- views ----------
 function viewHome() {
@@ -218,7 +231,7 @@ function viewHome() {
   const latest = inPage(f.slug)[0];
   return `<div class="home">${note}
   <a class="feat" href="${pageUrl(f)}" data-nav>${collage(f)}
-    <div>${kick(f)}<h2>${esc(f.name)}</h2>${f.description ? `<p>${esc(f.description)}</p>` : ""}
+    <div>${kick(f)}<h2>${esc(f.name)}</h2>${paras(f.description)}
     ${latest ? `<div class="latest">Latest: ${esc(latest.artist)}, ${esc(latest.title)}</div>` : ""}</div></a>
   ${rest.length ? `<div class="grid">${rest.map(pageCard).join("")}</div>` : ""}
 </div>`;
@@ -230,6 +243,16 @@ function morePages(exclude) {
 }
 
 function viewPage(p) {
+  return `${pageHead(p)}
+  <div class="col"><div class="bar"><input id="q" type="search" placeholder="Search this page" aria-label="Search this page" value="${esc(query)}"><div class="filter" id="filter"></div></div>
+  <div id="list"></div><div class="foot" id="foot"></div></div>
+  ${morePages(p.slug)}`;
+}
+function renderHead() {
+  const p = pageOf(route().page); const w = $("pwrap");
+  if (p && w) w.outerHTML = pageHead(p);
+}
+function pageHead(p) {
   let side;
   if (pageMode === "edit" && !RO) {
     side = `<form class="pedit" id="pedit">
@@ -238,18 +261,15 @@ function viewPage(p) {
       <input type="hidden" id="peCover" value="${esc(p.cover || "stack")}">
       <div class="acts"><button class="btn" type="submit">Save</button><button class="btn q" type="button" data-pact="cancel">Cancel</button></div></form>`;
   } else {
-    side = `${kick(p)}<h1>${esc(p.name)}</h1>${p.description ? `<p>${esc(p.description)}</p>` : ""}`
+    side = `${kick(p)}<h1>${esc(p.name)}</h1>${paras(p.description)}`
       + (RO ? "" : `<div class="pacts">${pageMode === "delete"
         ? `<span class="warn">Delete this page? Its albums stay, waiting to be put in another page.</span><button class="warn" data-pact="del-yes">Delete page</button><button data-pact="cancel">Keep</button>`
         : `<button data-pact="edit">edit page</button><button data-pact="delete">delete page</button>`}</div>`);
   }
-  return `<div class="page"><a class="back" href="${u("/")}" data-nav>← all pages</a>
+  return `<div class="page" id="pwrap"><a class="back" href="${u("/")}" data-nav>← all pages</a>
   <div class="phead">${collage(p)}<div>${side}</div></div>
   ${pageMode === "edit" && !RO ? `<div class="picker"><div class="gl">Cover style</div><div class="styles">${COVER_STYLES.map(([k, label]) =>
-    `<button type="button" class="sty${(p.cover || "stack") === k ? " on" : ""}" data-cover="${k}" aria-pressed="${(p.cover || "stack") === k}">${collage(p, k)}<span>${label}</span></button>`).join("")}</div></div>` : ""}</div>
-  <div class="col"><div class="bar"><input id="q" type="search" placeholder="Search this page" aria-label="Search this page" value="${esc(query)}"><div class="filter" id="filter"></div></div>
-  <div id="list"></div><div class="foot" id="foot"></div></div>
-  ${morePages(p.slug)}`;
+    `<button type="button" class="sty${(p.cover || "stack") === k ? " on" : ""}" data-cover="${k}" aria-pressed="${(p.cover || "stack") === k}">${collage(p, k)}<span>${label}</span></button>`).join("")}</div></div>` : ""}</div>`;
 }
 
 function viewUnfiled() {
@@ -271,11 +291,9 @@ function scoped() {
   return [];
 }
 
-function renderList() {
+let moveSlugs = null;    // album order on screen when moving is allowed
+function renderFilter() {
   const list0 = scoped();
-  const r = route();
-  const box = $("list"); if (!box) return;
-  // genre row
   if ($("filter")) {
     const counts = {};
     list0.forEach((e) => (e.genres || []).forEach((g) => { counts[g] = (counts[g] || 0) + 1; }));
@@ -287,13 +305,74 @@ function renderList() {
       + shown.map(([g, n]) => `<a href="#" data-g="${esc(g)}"${cur(g === genre)}>${esc(g)} <span class="n">${n}</span></a>`).join("")
       + (all.length > 14 ? `<button id="moreg">${showAllGenres ? "fewer" : `+${all.length - 14} more`}</button>` : "");
   }
+}
+function visible() {
+  const list0 = scoped();
+  const q = query.toLowerCase();
+  return [list0, list0.filter((e) => (!genre || (e.genres || []).includes(genre))
+    && (!q || [e.title, e.artist, e.note, ...(e.genres || [])].join(" ").toLowerCase().includes(q)))];
+}
+function posFor(slug) {
+  if (!moveSlugs) return null;
+  const i = moveSlugs.indexOf(slug);
+  return i < 0 ? null : { i, n: moveSlugs.length };
+}
+function renderList() {
+  const r = route();
+  const box = $("list"); if (!box) return;
+  renderFilter();
+  const [list0] = visible();
   const q = query.toLowerCase();
   const list = list0.filter((e) => (!genre || (e.genres || []).includes(genre))
     && (!q || [e.title, e.artist, e.note, ...(e.genres || [])].join(" ").toLowerCase().includes(q)));
   const canMove = r.page && list.length === list0.length && list.length > 1;
-  box.innerHTML = list.length ? list.map((e, i) => card(e, false, canMove ? { i, n: list.length } : null)).join("")
+  moveSlugs = canMove ? list.map((e) => e.slug) : null;
+  box.innerHTML = list.length ? list.map((e) => card(e, false, posFor(e.slug))).join("")
     : `<p class="empty">${list0.length ? "Nothing matches." : r.unfiled ? "Every album is in a page." : RO ? "Nothing on this page yet." : "Nothing on this page yet. Paste a Bandcamp link above to add the first album."}</p>`;
-  $("foot").textContent = list0.length && list.length !== list0.length ? `${list.length} of ${plural(list0.length, "album")}.` : "";
+  renderFoot();
+}
+function renderFoot() {
+  const [list0, list] = visible();
+  if ($("foot")) $("foot").textContent = list0.length && list.length !== list0.length ? `${list.length} of ${plural(list0.length, "album")}.` : "";
+}
+
+// ---------- updating one album without touching the other players ----------
+// Redrawing a card would reload its Bandcamp player (and stop the music), so only the parts that changed are swapped.
+function refreshEntry(slug, withPlayer) {
+  const el = $(`e-${slug}`); const e = entries.find((x) => x.slug === slug);
+  if (!el || !e) return;
+  const tmp = document.createElement("div");
+  tmp.innerHTML = card(e, !!route().slug, posFor(slug));
+  const fresh = [...tmp.firstElementChild.children];
+  [...el.children].forEach((old, k) => { if (fresh[k] && (withPlayer || !old.classList.contains("player"))) old.replaceWith(fresh[k]); });
+}
+function refreshMetas() {
+  (moveSlugs || []).forEach((s) => {
+    const el = $(`e-${s}`); const e = entries.find((x) => x.slug === s); if (!el || !e) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = card(e, false, posFor(s));
+    el.querySelector(".meta").replaceWith(tmp.firstElementChild.querySelector(".meta"));
+  });
+}
+// The player you last clicked is probably the one playing; keep it in place when reordering.
+let lastPlayer = null;
+window.addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (a && a.tagName === "IFRAME") lastPlayer = a; }, 0));
+function applyOrder(slugs) {
+  const box = $("list"); if (!box) return;
+  const nodes = slugs.map((s) => $(`e-${s}`)).filter(Boolean);
+  if (typeof box.moveBefore === "function") {
+    // Newer browsers can move an iframe without reloading it.
+    try { nodes.forEach((n) => box.moveBefore(n, null)); return; } catch {}
+  }
+  let k = nodes.findIndex((n) => lastPlayer && n.contains(lastPlayer));
+  if (k < 0) k = 0;
+  for (let i = k - 1; i >= 0; i--) box.insertBefore(nodes[i], nodes[i + 1]);
+  for (let i = k + 1; i < nodes.length; i++) nodes[i - 1].after(nodes[i]);
+}
+async function saveOrder(slugs) {
+  const pslug = route().page; const p = pageOf(pslug); if (!p) return;
+  p.order = slugs; moveSlugs = slugs.slice();
+  applyOrder(slugs); refreshMetas();
+  try { await api("PATCH", `/api/pages/${encodeURIComponent(pslug)}`, { order: slugs }); } catch (err) { say(err.message, true); }
 }
 
 function render() {
@@ -364,7 +443,7 @@ $("view").addEventListener("submit", async (ev) => {
   const slug = route().page;
   try {
     const np = await api("PATCH", `/api/pages/${encodeURIComponent(slug)}`, { name: $("peName").value, description: $("peDesc").value, cover: $("peCover").value });
-    Object.assign(pageOf(slug), np); pageMode = ""; render();
+    Object.assign(pageOf(slug), np); pageMode = ""; renderHead();
   } catch (err) { say(err.message, true); }
 });
 
@@ -420,7 +499,14 @@ $("add").addEventListener("submit", async (ev) => {
     entries.unshift(e);
     store.set("lastPage", e.page);
     $("url").value = ""; $("txt").value = ""; $("addNewPage").value = ""; $("more").hidden = true; say("");
-    go(u(`/p/${encodeURIComponent(e.page)}`));
+    const pg = pageOf(e.page);
+    if (pg && Array.isArray(pg.order)) pg.order.unshift(e.slug);
+    if (route().page === e.page && $("list") && !query && !genre) {
+      $("list").querySelector(".empty")?.remove();
+      moveSlugs = inPage(e.page).length > 1 ? inPage(e.page).map((x) => x.slug) : null;
+      $("list").insertAdjacentHTML("afterbegin", card(e, false, posFor(e.slug)));
+      refreshMetas(); renderFilter(); renderHead();
+    } else go(u(`/p/${encodeURIComponent(e.page)}`));
     const el = $(`e-${e.slug}`); if (el) { el.classList.add("flash"); el.scrollIntoView({ block: "center" }); }
   } catch (err) {
     if (err.status === 409 && err.slug) {
@@ -444,10 +530,9 @@ $("view").addEventListener("keydown", (ev) => {
       ev.preventDefault();
       for (const v of t.value.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean)) t.insertAdjacentHTML("beforebegin", chip(v));
       t.value = ""; t.size = 8;
-    } else if (ev.key === "Backspace" && !t.value) { t.previousElementSibling?.remove(); }
+    } else if (ev.key === "Backspace" && !t.value) { const prev = t.previousElementSibling; if (prev && prev.classList.contains("chip")) prev.remove(); }
     else if (ev.key === "Enter") ev.preventDefault();
   }
-  if (t.matches("[data-chip]") && ev.key === "Enter") { ev.preventDefault(); t.closest(".chips").querySelector(".chipadd").focus(); }
 });
 
 $("view").addEventListener("change", (ev) => {
@@ -491,25 +576,23 @@ $("view").addEventListener("click", async (ev) => {
         go(u("/")); return;
       } catch (err) { say(err.message, true); }
     }
-    render(); if (pageMode === "edit") $("peName")?.focus(); return;
+    renderHead(); if (pageMode === "edit") $("peName")?.focus(); return;
   }
   const b = ev.target.closest("[data-act]"); if (!b) return;
   const art = b.closest(".entry"); const slug = art.dataset.slug;
   const i = entries.findIndex((e) => e.slug === slug);
   const act = b.dataset.act;
   if (act === "edit") { openEditor(slug); return; }
-  if (act === "cancel") { editing = null; confirmDel = null; render(); return; }
-  if (act === "del") { confirmDel = slug; render(); return; }
-  if (act === "del-no") { confirmDel = null; render(); return; }
+  if (act === "cancel") { editing = null; confirmDel = null; refreshEntry(slug); return; }
+  if (act === "del") { confirmDel = slug; art.querySelector(".acts").outerHTML = actsHtml(entries[i]); return; }
+  if (act === "del-no") { confirmDel = null; art.querySelector(".acts").outerHTML = actsHtml(entries[i]); return; }
   if (act === "up" || act === "down") {
-    const pslug = route().page; const p = pageOf(pslug);
-    const list = inPage(pslug).map((e) => e.slug);
+    const list = (moveSlugs || []).slice();
     const k = list.indexOf(slug), j = act === "up" ? k - 1 : k + 1;
-    if (!p || k < 0 || j < 0 || j >= list.length) return;
+    if (k < 0 || j < 0 || j >= list.length) return;
     [list[k], list[j]] = [list[j], list[k]];
-    p.order = list; renderList();
+    await saveOrder(list);
     const moved = $(`e-${slug}`); if (moved) { moved.scrollIntoView({ block: "nearest" }); moved.querySelector(`[data-act="${act}"]`)?.focus(); }
-    try { await api("PATCH", `/api/pages/${encodeURIComponent(pslug)}`, { order: list }); } catch (err) { say(err.message, true); }
     return;
   }
   try {
@@ -525,22 +608,41 @@ $("view").addEventListener("click", async (ev) => {
         if (entries[i]._tracksLoaded) data.tracks = entries[i].tracks;
       } else data.refresh = true;
       b.disabled = true;
+      const before = entries[i];
       const e = await api("PATCH", `/api/entries/${encodeURIComponent(slug)}`, data);
       if (data.newPage) pages = await api("GET", "/api/pages");
       entries[i] = e;
       if (act === "save") editing = null;
-      say(""); render();
+      say("");
+      const r = route();
+      if (r.page && e.page !== r.page) {
+        // Moved to another page: take it off this one.
+        art.remove(); if (moveSlugs) moveSlugs = moveSlugs.filter((x) => x !== slug);
+        refreshMetas(); renderFilter(); renderFoot(); renderHead();
+        say(`Moved to ${pageOf(e.page) ? pageOf(e.page).name : "another page"}.`);
+      } else {
+        // Reload this album's player only if what it plays changed.
+        refreshEntry(slug, e.track !== before.track || e.id !== before.id || e.type !== before.type);
+        renderFilter();
+      }
     }
     if (act === "del-yes") {
       await api("DELETE", `/api/entries/${encodeURIComponent(slug)}`);
       entries.splice(i, 1); editing = null; confirmDel = null;
-      if (route().slug) go(u("/")); else render();
+      pages.forEach((p) => { if (Array.isArray(p.order)) p.order = p.order.filter((x) => x !== slug); });
+      if (route().slug) { go(u("/")); return; }
+      art.remove(); if (moveSlugs) moveSlugs = moveSlugs.filter((x) => x !== slug);
+      refreshMetas(); renderFilter(); renderFoot(); if (route().page) renderHead();
+      if (!$("list").children.length) renderList();
     }
   } catch (err) { say(err.message, true); b.disabled = false; }
 });
 
 async function openEditor(slug) {
-  editing = slug; confirmDel = null; render();
+  const prev = editing;
+  editing = slug; confirmDel = null;
+  if (prev && prev !== slug) refreshEntry(prev);
+  refreshEntry(slug);
   const art = $(`e-${slug}`); art?.querySelector("textarea")?.focus();
   const e = entries.find((x) => x.slug === slug);
   if (!e || e.type !== "a" || (e.tracks && e.tracks.length)) return;
@@ -558,11 +660,73 @@ async function openEditor(slug) {
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target.closest(".edit")) ev.target.closest(".entry").querySelector('[data-act="save"]').click();
   if (ev.key === "Escape") {
-    if (editing) { editing = null; confirmDel = null; render(); }
-    else if (pageMode) { pageMode = ""; render(); }
+    if (editing) { const s0 = editing; editing = null; confirmDel = null; refreshEntry(s0); }
+    else if (pageMode) { pageMode = ""; renderHead(); }
     else if (!$("newp").hidden) closeNewPage();
   }
 });
+
+// ---------- drag to reorder: albums (by the ⠿ handle) and tags ----------
+let drag = null;
+$("view").addEventListener("pointerdown", (ev) => {
+  if (RO || ev.button !== 0) return;
+  const grip = ev.target.closest("[data-drag]");
+  const chipEl = !grip && ev.target.closest(".chip");
+  if (chipEl && ev.target.closest("button, input")) return;
+  if (!grip && !chipEl) return;
+  ev.preventDefault();
+  drag = { kind: grip ? "entry" : "chip", item: grip ? grip.closest(".entry") : chipEl, start: ev.target, x: ev.clientX, y: ev.clientY, moved: false, target: null, after: false, cy: ev.clientY };
+  try { (grip || chipEl).setPointerCapture(ev.pointerId); } catch {}
+});
+function clearDrop() { document.querySelectorAll(".drop-before, .drop-after").forEach((n) => n.classList.remove("drop-before", "drop-after")); }
+function dragOver(cx, cy) {
+  const under = document.elementFromPoint(cx, cy);
+  if (drag.kind === "chip") {
+    const t = under && under.closest(".chip");
+    if (t && t !== drag.item && t.parentElement === drag.item.parentElement) {
+      const r = t.getBoundingClientRect();
+      if (cx > r.left + r.width / 2) t.after(drag.item); else t.before(drag.item);
+    }
+    return;
+  }
+  clearDrop(); drag.target = null;
+  const t = under && under.closest("#list .entry");
+  if (t && t !== drag.item) {
+    const r = t.getBoundingClientRect();
+    drag.after = cy > r.top + r.height / 2; drag.target = t;
+    t.classList.add(drag.after ? "drop-after" : "drop-before");
+  }
+}
+function autoScroll() {
+  if (!drag || drag.kind !== "entry" || !drag.moved) return;
+  const edge = 80, y = drag.cy;
+  const dy = y < edge ? -Math.ceil((edge - y) / 5) : y > innerHeight - edge ? Math.ceil((y - innerHeight + edge) / 5) : 0;
+  if (dy) { window.scrollBy(0, dy); dragOver(drag.cx, drag.cy); }
+  requestAnimationFrame(autoScroll);
+}
+document.addEventListener("pointermove", (ev) => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 5) return;
+  drag.cx = ev.clientX; drag.cy = ev.clientY;
+  if (!drag.moved) { drag.moved = true; drag.item.classList.add("dragging"); document.body.classList.add("is-dragging"); requestAnimationFrame(autoScroll); }
+  dragOver(ev.clientX, ev.clientY);
+});
+function endDrag(ok) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  document.body.classList.remove("is-dragging"); d.item.classList.remove("dragging"); clearDrop();
+  if (!ok) return;
+  if (!d.moved) { if (d.kind === "chip" && d.start.closest(".t")) renameChip(d.item); return; }
+  if (d.kind === "entry" && d.target && moveSlugs) {
+    const me = d.item.dataset.slug;
+    const list = moveSlugs.filter((x) => x !== me);
+    let k = list.indexOf(d.target.dataset.slug); if (d.after) k++;
+    list.splice(k, 0, me);
+    saveOrder(list);
+  }
+}
+document.addEventListener("pointerup", () => endDrag(true));
+document.addEventListener("pointercancel", () => endDrag(false));
 
 load();
 }
