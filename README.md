@@ -20,7 +20,7 @@ Then open http://localhost:4321. Keep the window running while you use it; close
 - Inside a page, the add bar is already set to that page. **edit page** changes its name, description and cover style (Stack, Mosaic, Strips, Duotone, Scatter, Pixel, Type, Halftone, Mirror, Glitch, Poster, Behind, Overlay, Split, Band, Outline); **delete page** keeps its albums so you can move them.
 - Drag an album by **⠿ move** (or use the ↑ ↓ arrows) to reorder it inside its page. The first albums are the ones used for the page's cover.
 - Click **edit** on an album to change its note, page, track or tags (type a tag and press Enter to add it, × to remove it, drag a tag to move it, or click a tag to rename it), refresh it from Bandcamp, or delete it.
-- **Links in your writing**: select some words and paste a link, or press Cmd+K (or the small **link** button). It's stored as `[words](https://…)`. Put `*words*` between stars for italics.
+- **Links in your writing**: select some words and paste a link, or press Cmd+K (or the small **link** button). It's stored as `[words](https://…)`. For italics, select words and press Cmd+I (or the **italic** button); it is stored as `*words*`.
 - The sun / moon button at the top right switches light and night; light is the default.
 
 ## The web version
