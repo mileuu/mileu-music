@@ -82,7 +82,7 @@ const host = (x) => { try { return new URL(x).host; } catch { return "bandcamp";
 function rich(t, links = true) {
   return esc(String(t || "").replace(/\r/g, "").trim())
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, w, h) => links ? `<a href="${h}" target="_blank" rel="noopener">${w}</a>` : w)
-    .replace(/(^|[\s(“"])\*([^*\n]+?)\*(?=$|[\s.,;:!?)”"])/g, "$1<i>$2</i>");
+    .replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])/g, "$1<i>$2</i>");
 }
 const paras = (t, links = true) => { const s = String(t || "").trim(); return s ? `<p class="txt">${rich(s, links)}</p>` : ""; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -766,8 +766,28 @@ function askLink(ta) {
   bar.querySelector(".q").onclick = () => done(false);
   inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); done(true); } if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(false); } });
 }
+// Select words and press Cmd+I (or the "italic" button): *words*. Again on the same words removes it.
+function toggleItalic(ta) {
+  let a = ta.selectionStart, b = ta.selectionEnd;
+  const v = ta.value;
+  while (a < b && /\s/.test(v[a])) a++;
+  while (b > a && /\s/.test(v[b - 1])) b--;
+  ta.focus();
+  if (a === b) { ta.setSelectionRange(a, a); document.execCommand("insertText", false, "**") || ta.setRangeText("**", a, a, "end"); ta.setSelectionRange(a + 1, a + 1); return; }
+  const inner = v.slice(a, b);
+  let out, start = a;
+  if (v[a - 1] === "*" && v[b] === "*") { ta.setSelectionRange(a - 1, b + 1); out = inner; start = a - 1; }
+  else if (inner.length > 1 && inner.startsWith("*") && inner.endsWith("*")) { ta.setSelectionRange(a, b); out = inner.slice(1, -1); }
+  else { ta.setSelectionRange(a, b); out = `*${inner}*`; }
+  if (!document.execCommand("insertText", false, out)) ta.setRangeText(out, ta.selectionStart, ta.selectionEnd, "end");
+  ta.setSelectionRange(start + (out.startsWith("*") && out !== inner ? 1 : 0), start + (out.startsWith("*") && out !== inner ? out.length - 1 : out.length));
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+}
 document.addEventListener("keydown", (ev) => {
-  if (ev.target instanceof HTMLTextAreaElement && (ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); askLink(ev.target); }
+  if (!(ev.target instanceof HTMLTextAreaElement) || !(ev.metaKey || ev.ctrlKey)) return;
+  const k = ev.key.toLowerCase();
+  if (k === "k") { ev.preventDefault(); askLink(ev.target); }
+  if (k === "i") { ev.preventDefault(); toggleItalic(ev.target); }
 }, true);
 // a small "link" helper under each text box
 function addLinkHelp(root0) {
@@ -775,15 +795,16 @@ function addLinkHelp(root0) {
     ta.dataset.lh = "1";
     const h = document.createElement("div");
     h.className = "linkhelp";
-    h.innerHTML = `<button type="button" data-linkbtn>link</button> <span>select words and paste a link, or ⌘K · *italic*</span>`;
+    h.innerHTML = `<button type="button" data-linkbtn>link</button><button type="button" data-italbtn><i>italic</i></button> <span>select words, then paste a link (⌘K) or make them italic (⌘I)</span>`;
     ta.after(h);
   });
 }
-document.addEventListener("mousedown", (ev) => { if (ev.target.closest("[data-linkbtn]")) ev.preventDefault(); });
+document.addEventListener("mousedown", (ev) => { if (ev.target.closest("[data-linkbtn], [data-italbtn]")) ev.preventDefault(); });
 document.addEventListener("click", (ev) => {
-  const b = ev.target.closest("[data-linkbtn]"); if (!b) return;
+  const b = ev.target.closest("[data-linkbtn], [data-italbtn]"); if (!b) return;
   const ta = b.parentElement.previousElementSibling;
-  if (ta instanceof HTMLTextAreaElement) askLink(ta);
+  if (!(ta instanceof HTMLTextAreaElement)) return;
+  if (b.hasAttribute("data-italbtn")) toggleItalic(ta); else askLink(ta);
 });
 new MutationObserver(() => addLinkHelp()).observe(document.body, { childList: true, subtree: true });
 addLinkHelp();
