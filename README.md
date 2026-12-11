@@ -17,9 +17,11 @@ Then open http://localhost:4321. Keep the window running while you use it; close
 - The home page shows your pages, newest first: the latest one large, the rest in a grid. Each page's picture is made from its album covers.
 - **+ New page** (top) makes a page, like "noise drone" or "music-november", with an optional line about it.
 - **+ Add album**: paste a Bandcamp album or track link. The title, release month and genres come from Bandcamp. Choose the page (every album must be in one), pick the track the player starts on, write a few lines, and press **Publish** (or Cmd+Enter).
-- Inside a page, the add bar is already set to that page. **edit page** changes its name, description and cover style (Stack, Mosaic, Strips, Duotone, Scatter, Pixel, Type, Halftone, Mirror, Glitch); **delete page** keeps its albums so you can move them.
-- Use the ↑ ↓ arrows on an album to reorder it inside its page. The first albums are the ones used for the page's cover.
-- Click **edit** on an album to change its note, page, track or tags (type a tag and press Enter to add it, × to remove it, or click a tag to rename it), refresh it from Bandcamp, or delete it.
+- Inside a page, the add bar is already set to that page. **edit page** changes its name, description and cover style (Stack, Mosaic, Strips, Duotone, Scatter, Pixel, Type, Halftone, Mirror, Glitch, Poster, Behind, Overlay, Split, Band, Outline); **delete page** keeps its albums so you can move them.
+- Drag an album by **⠿ move** (or use the ↑ ↓ arrows) to reorder it inside its page. The first albums are the ones used for the page's cover.
+- Click **edit** on an album to change its note, page, track or tags (type a tag and press Enter to add it, × to remove it, drag a tag to move it, or click a tag to rename it), refresh it from Bandcamp, or delete it.
+- **Links in your writing**: select some words and paste a link, or press Cmd+K (or the small **link** button). It's stored as `[words](https://…)`. Put `*words*` between stars for italics.
+- The sun / moon button at the top right switches light and night; light is the default.
 
 ## The web version
 
