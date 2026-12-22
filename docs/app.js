@@ -119,6 +119,9 @@ function collage(p, style) {
   const rnd = seeded(p.slug);
   const [ca, cb] = PAL[Math.floor(seeded(p.name)() * PAL.length)];
   const img = (c, size, attrs = "") => `<img src="${esc(coverSize(c, size))}" alt="" loading="lazy"${attrs}>`;
+  // A finished picture with the title already in it: "image" on the page, a file in public/covers/.
+  if (style === "photo" && p.image) return `<div class="collage c-photo"><img src="${esc(u(`/covers/${p.image}`))}" alt="${esc(p.name)}"></div>`;
+  if (style === "photo") style = "stack";
   if (style === "type") {
     return `<div class="collage c-type" style="--a:${ca};--b:${cb}"><span class="nm">${esc(p.name)}</span>`
       + `<div class="mini">${all.slice(0, 6).map((c) => img(c, 7)).join("")}</div></div>`;
@@ -275,7 +278,7 @@ function pageHead(p) {
   }
   return `<div class="page" id="pwrap"><a class="back" href="${u("/")}" data-nav>← all pages</a>
   <div class="phead">${collage(p)}<div>${side}</div></div>
-  ${pageMode === "edit" && !RO ? `<div class="picker"><div class="gl">Cover style</div><div class="styles">${COVER_STYLES.map(([k, label]) =>
+  ${pageMode === "edit" && !RO ? `<div class="picker"><div class="gl">Cover style</div><div class="styles">${[...(p.image ? [["photo", "Photo"]] : []), ...COVER_STYLES].map(([k, label]) =>
     `<button type="button" class="sty${(p.cover || "stack") === k ? " on" : ""}" data-cover="${k}" aria-pressed="${(p.cover || "stack") === k}">${collage(p, k)}<span>${label}</span></button>`).join("")}</div></div>` : ""}</div>`;
 }
 
