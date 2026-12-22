@@ -93,7 +93,7 @@ function dropFromOrders(entrySlug) {
   for (const p of pages) if (Array.isArray(p.order)) p.order = p.order.filter((s) => s !== entrySlug);
   writePages(pages);
 }
-const COVERS = ["stack", "mosaic", "strips", "duotone", "scatter", "pixel", "type", "halftone", "mirror", "glitch", "poster", "behind", "overlay", "split", "band", "outline"];
+const COVERS = ["stack", "mosaic", "strips", "duotone", "scatter", "pixel", "type", "halftone", "mirror", "glitch", "poster", "behind", "overlay", "split", "band", "outline", "photo"];
 
 // ---------- Bandcamp lookup ----------
 const unescapeHtml = (s) => s
@@ -186,7 +186,7 @@ async function pushToWeb() {
 }
 
 // ---------- HTTP ----------
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 
 function send(res, code, body, type = "application/json; charset=utf-8") {
   res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store" });

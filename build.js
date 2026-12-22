@@ -22,6 +22,8 @@ function build(entries, pages = []) {
   fs.writeFileSync(path.join(OUT, "404.html"), html); // lets /e/<album> and /genre/<name> links open directly
   fs.writeFileSync(path.join(OUT, "app.js"), pub("app.js"));
   fs.writeFileSync(path.join(OUT, "style.css"), pub("style.css"));
+  const covers = path.join(ROOT, "public", "covers"); // finished cover pictures (a page's "image")
+  if (fs.existsSync(covers)) fs.cpSync(covers, path.join(OUT, "covers"), { recursive: true });
   fs.writeFileSync(path.join(OUT, "entries.json"), JSON.stringify(entries, null, 1));
   fs.writeFileSync(path.join(OUT, "pages.json"), JSON.stringify(pages, null, 1));
   fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
