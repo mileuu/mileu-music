@@ -243,3 +243,60 @@ a:hover .collage .row img{box-shadow:0 14px 30px rgba(0,0,0,.34)}
 .ptools .grip{cursor:grab;touch-action:none;user-select:none}
 .pcell.dragging{opacity:.4}
 .pcell.drop-here{outline:3px solid var(--link);outline-offset:8px}
+
+/* ---------- phones only: nothing in here touches the computer layout ---------- */
+@media(max-width:600px){
+ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ /* top bar: name and sun/moon on one line, editing buttons under it */
+ .top .in{padding:12px 16px;gap:10px 6px}
+ .top .brand{flex:1 0 calc(100% - 50px)}
+ .top .opts{display:contents}
+ .top .opts button{order:2;font-size:13px;padding:7px 12px}
+ .top .opts button.icon{order:1;width:40px;height:40px;padding:0}
+ .add .btn{flex:none}
+ /* iPhones zoom the page when a text box is smaller than 16px */
+ input,select,textarea,.panel input,.add input,.pick input,.bar input,.chip input,.chipadd,.linkbar input{font-size:16px}
+ textarea{font-size:18px}
+ select{max-width:100%}
+ /* home */
+ .home{padding:16px 16px 40px}
+ .feat,.phead{gap:12px;grid-template-columns:minmax(0,1fr)}
+ .feat h2,.phead h1{font-size:30px;margin:6px 0 8px}
+ .feat p,.phead p{max-width:none;margin-bottom:0}
+ .grid{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:32px}
+ .card .kick{margin-top:10px}
+ .card h3{font-size:21px;font-weight:600;line-height:1.2}
+ .card p{font-size:17px;-webkit-line-clamp:3}
+ .ptools{gap:18px;font-size:13px}
+ .ptools button{font-size:13px;padding:8px 0}
+ .ptools span{padding:8px 0}
+ /* inside a page */
+ .page{padding-top:8px}
+ .back{padding:8px 0;margin-bottom:4px;font-size:13px}
+ .phead .pacts{margin-top:10px;gap:18px}
+ .phead .pacts button{font-size:13px;padding:6px 0}
+ .bar{padding:18px 0 8px}
+ .entry{padding:24px 0 28px}
+ .meta{flex-wrap:wrap;gap:4px 16px;align-items:center}
+ .meta>span:first-child{flex:none;max-width:100%}
+ .meta .r{display:contents}
+ .meta .r>a{flex:0 1 auto;max-width:62%;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .meta:has(button)::after{content:"";flex:0 0 100%;order:1}
+ .meta button{order:2;padding:6px 4px 6px 0}
+ .meta button[data-act=edit]{margin-left:auto;padding-right:0}
+ .entry h2{font-size:20px;line-height:1.25;margin-bottom:12px}
+ .entry h2 span{font-size:17px}
+ /* the cover goes full width, with the player joined on under it */
+ .player{display:block;min-height:0;margin:0}
+ .player::before{display:none}
+ .player .art{display:block;width:100%;height:auto;aspect-ratio:1;margin:0;box-shadow:none}
+ .player iframe{width:100%;height:120px;background:var(--box)}
+ .tags{margin-top:12px}
+ .tags span{padding:2px 10px}
+ .note{font-size:18px;line-height:1.55}
+ .more-pages{margin-top:40px;padding-top:24px}
+ .styles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .edit textarea,.pedit textarea{min-height:200px}
+ .linkhelp{align-items:center;font-size:12px}
+ .linkhelp button{flex:none;font-size:13px;padding:5px 10px}
+}
