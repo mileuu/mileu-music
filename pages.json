@@ -1,5 +1,14 @@
 [
   {
+    "slug": "honarable-mentions-2026",
+    "name": "Honarable Mentions 2026",
+    "description": "",
+    "created": "2026-12-22T16:06:17.867Z",
+    "image": "honorable-mentions.jpg",
+    "cover": "photo",
+    "pos": 0
+  },
+  {
     "slug": "best-albums-of-2026",
     "name": "Best Albums of 2026",
     "description": "fav stuff that released this year (no particular order)\nwhoever says there's no good music nowadays, I will kick their face.",
@@ -22,14 +31,7 @@
       "nu-jazz-un-jazz"
     ],
     "cover": "photo",
-    "image": "best-albums-of-2026-c.jpg"
-  },
-  {
-    "slug": "honarable-mentions-2026",
-    "name": "Honarable Mentions 2026",
-    "description": "",
-    "created": "2026-12-22T16:06:17.867Z",
-    "image": "honorable-mentions.jpg",
-    "cover": "photo"
+    "image": "best-albums-of-2026-c.jpg",
+    "pos": 1
   }
 ]

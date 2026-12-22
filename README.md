@@ -14,7 +14,7 @@ Then open http://localhost:4321. Keep the window running while you use it; close
 
 ## Use it
 
-- The home page shows your pages, newest first: the latest one large, the rest in a grid. Each page's picture is made from its album covers.
+- The home page shows one page large (the highlight) and the rest in a grid. Under each page, **make highlight** puts it in the big spot, and **⠿ move** lets you drag it onto another page's spot. New pages come in right after the highlight; until you move anything, pages go newest first. Each page's picture is made from its album covers.
 - **+ New page** (top) makes a page, like "noise drone" or "music-november", with an optional line about it.
 - **+ Add album**: paste a Bandcamp album or track link. The title, release month and genres come from Bandcamp. Choose the page (every album must be in one), pick the track the player starts on, write a few lines, and press **Publish** (or Cmd+Enter).
 - Inside a page, the add bar is already set to that page. **edit page** changes its name, description and cover style (Stack, Mosaic, Strips, Duotone, Scatter, Pixel, Type, Halftone, Mirror, Glitch, Poster, Behind, Overlay, Split, Band, Outline); **delete page** keeps its albums so you can move them.

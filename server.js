@@ -62,9 +62,22 @@ function uniqueSlug(base, taken) {
 }
 
 // ---------- pages (pages.json): [{ slug, name, created }] ----------
+// The first page is the highlight on the home page. Until you move pages they go newest first;
+// after that "pos" keeps your order, and new pages come in right after the highlight.
 function readPages() {
-  try { return JSON.parse(fs.readFileSync(PAGES, "utf8")).sort((a, b) => String(b.created).localeCompare(String(a.created))); }
-  catch { return []; }
+  let all;
+  try { all = JSON.parse(fs.readFileSync(PAGES, "utf8")); } catch { return []; }
+  const placed = all.filter((p) => Number.isInteger(p.pos)).sort((a, b) => a.pos - b.pos);
+  const fresh = all.filter((p) => !Number.isInteger(p.pos)).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  return [...placed.slice(0, 1), ...fresh, ...placed.slice(1)];
+}
+function orderPages(slugs) {
+  const pages = readPages();
+  const rank = (p) => { const i = slugs.indexOf(p.slug); return i < 0 ? slugs.length + pages.indexOf(p) : i; };
+  const sorted = [...pages].sort((a, b) => rank(a) - rank(b));
+  sorted.forEach((p, i) => { p.pos = i; });
+  writePages(sorted);
+  return sorted;
 }
 const writePages = (p) => fs.writeFileSync(PAGES, JSON.stringify(p, null, 2) + "\n");
 
@@ -225,6 +238,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[1] === "pages" && !parts[2]) {
         if (req.method === "GET") return send(res, 200, readPages());
         if (req.method === "POST") { const b = await body(req); return send(res, 201, createPage(b.name, b.description)); }
+        if (req.method === "PATCH") { const b = await body(req); if (!Array.isArray(b.order)) throw new Error("No order given."); return send(res, 200, orderPages(b.order.map(String))); }
       }
       if (parts[1] === "pages" && parts[2]) {
         const pages = readPages();

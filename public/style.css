@@ -234,3 +234,12 @@ a:hover .collage .row img{box-shadow:0 14px 30px rgba(0,0,0,.34)}
 .linkbar input{flex:1;min-width:180px;font:inherit;font-size:13px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--mute);outline:0;padding:3px 0}
 
 .c-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* moving pages on the home page */
+.ptools{display:flex;gap:12px;margin-top:8px;font-size:12px;color:var(--mute)}
+.ptools button{font-size:12px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
+.ptools button:hover{color:var(--ink)}
+.ptools span{padding:4px 0}
+.ptools .grip{cursor:grab;touch-action:none;user-select:none}
+.pcell.dragging{opacity:.4}
+.pcell.drop-here{outline:3px solid var(--link);outline-offset:8px}
