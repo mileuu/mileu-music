@@ -240,11 +240,23 @@ function viewHome() {
   }
   const [f, ...rest] = pages;
   return `<div class="home">${note}
-  <a class="feat" href="${pageUrl(f)}" data-nav>${collage(f)}
-    <div>${kick(f)}<h2>${esc(f.name)}</h2>${paras(f.description, false)}
-</div></a>
-  ${rest.length ? `<div class="grid">${rest.map(pageCard).join("")}</div>` : ""}
+  <div class="pcell" data-page="${esc(f.slug)}"><a class="feat" href="${pageUrl(f)}" data-nav>${collage(f)}
+    <div>${kick(f)}<h2>${esc(f.name)}</h2>${paras(f.description, false)}</div></a>${pageTools(true)}</div>
+  ${rest.length ? `<div class="grid">${rest.map((p) => `<div class="pcell" data-page="${esc(p.slug)}">${pageCard(p)}${pageTools(false)}</div>`).join("")}</div>` : ""}
 </div>`;
+}
+// Under each page on the home page: drag it to another spot, or send it straight to the big one.
+function pageTools(first) {
+  if (RO || pages.length < 2) return "";
+  return `<div class="ptools"><button type="button" class="grip" data-pdrag title="Drag onto another page's spot">⠿ move</button>${first ? `<span>highlight</span>` : `<button type="button" data-phl>make highlight</button>`}</div>`;
+}
+async function movePage(slug, to) {
+  const list = pages.map((p) => p.slug).filter((s) => s !== slug);
+  list.splice(to, 0, slug);
+  const before = pages;
+  pages = list.map((s) => before.find((p) => p.slug === s)); render();
+  try { pages = await api("PATCH", "/api/pages", { order: list }); say(""); }
+  catch (err) { pages = before; render(); say(err.message, true); }
 }
 
 function morePages(exclude) {
@@ -560,6 +572,8 @@ $("view").addEventListener("click", async (ev) => {
     document.querySelector(".phead > .collage").outerHTML = collage(p, sty.dataset.cover);
     return;
   }
+  const hl = ev.target.closest("[data-phl]");
+  if (hl) { await movePage(hl.closest(".pcell").dataset.page, 0); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const cd = ev.target.closest("[data-chipdel]");
   if (cd) { const box = cd.closest(".chips"); cd.parentElement.remove(); box.querySelector(".chipadd").focus(); return; }
   if (ev.target.classList.contains("chips")) { ev.target.querySelector(".chipadd").focus(); return; }
@@ -680,6 +694,13 @@ document.addEventListener("keydown", (ev) => {
 let drag = null;
 $("view").addEventListener("pointerdown", (ev) => {
   if (RO || ev.button !== 0) return;
+  const pgrip = ev.target.closest("[data-pdrag]");
+  if (pgrip) {
+    ev.preventDefault();
+    drag = { kind: "page", item: pgrip.closest(".pcell"), start: ev.target, x: ev.clientX, y: ev.clientY, moved: false, target: null, cy: ev.clientY };
+    try { pgrip.setPointerCapture(ev.pointerId); } catch {}
+    return;
+  }
   const grip = ev.target.closest("[data-drag]");
   const chipEl = !grip && ev.target.closest(".chip");
   if (chipEl && ev.target.closest("button, input")) return;
@@ -688,7 +709,7 @@ $("view").addEventListener("pointerdown", (ev) => {
   drag = { kind: grip ? "entry" : "chip", item: grip ? grip.closest(".entry") : chipEl, start: ev.target, x: ev.clientX, y: ev.clientY, moved: false, target: null, after: false, cy: ev.clientY };
   try { (grip || chipEl).setPointerCapture(ev.pointerId); } catch {}
 });
-function clearDrop() { document.querySelectorAll(".drop-before, .drop-after").forEach((n) => n.classList.remove("drop-before", "drop-after")); }
+function clearDrop() { document.querySelectorAll(".drop-before, .drop-after, .drop-here").forEach((n) => n.classList.remove("drop-before", "drop-after", "drop-here")); }
 function dragOver(cx, cy) {
   const under = document.elementFromPoint(cx, cy);
   if (drag.kind === "chip") {
@@ -700,6 +721,11 @@ function dragOver(cx, cy) {
     return;
   }
   clearDrop(); drag.target = null;
+  if (drag.kind === "page") {
+    const c = under && under.closest(".pcell");
+    if (c && c !== drag.item) { drag.target = c; c.classList.add("drop-here"); }
+    return;
+  }
   const t = under && under.closest("#list .entry");
   if (t && t !== drag.item) {
     const r = t.getBoundingClientRect();
@@ -708,7 +734,7 @@ function dragOver(cx, cy) {
   }
 }
 function autoScroll() {
-  if (!drag || drag.kind !== "entry" || !drag.moved) return;
+  if (!drag || drag.kind === "chip" || !drag.moved) return;
   const edge = 80, y = drag.cy;
   const dy = y < edge ? -Math.ceil((edge - y) / 5) : y > innerHeight - edge ? Math.ceil((y - innerHeight + edge) / 5) : 0;
   if (dy) { window.scrollBy(0, dy); dragOver(drag.cx, drag.cy); }
@@ -727,6 +753,7 @@ function endDrag(ok) {
   document.body.classList.remove("is-dragging"); d.item.classList.remove("dragging"); clearDrop();
   if (!ok) return;
   if (!d.moved) { if (d.kind === "chip" && d.start.closest(".t")) renameChip(d.item); return; }
+  if (d.kind === "page" && d.target) { movePage(d.item.dataset.page, pages.findIndex((p) => p.slug === d.target.dataset.page)); return; }
   if (d.kind === "entry" && d.target && moveSlugs) {
     const me = d.item.dataset.slug;
     const list = moveSlugs.filter((x) => x !== me);

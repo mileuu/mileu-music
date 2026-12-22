@@ -22,6 +22,16 @@
    "nu-jazz-un-jazz"
   ],
   "cover": "photo",
-  "image": "best-albums-of-2026-c.jpg"
+  "image": "best-albums-of-2026-c.jpg",
+  "pos": 0
+ },
+ {
+  "slug": "honarable-mentions-2026",
+  "name": "Honarable Mentions 2026",
+  "description": "",
+  "created": "2026-12-22T16:06:17.867Z",
+  "image": "honorable-mentions.jpg",
+  "cover": "photo",
+  "pos": 1
  }
 ]
